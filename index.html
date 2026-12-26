@@ -40,7 +40,7 @@ body.immersive{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc5d5);scene.fog=new THREE.Fog(0x9cc5d5,45,150);
-const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,220);scene.add(camera);
+const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,220);
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x65705d,2));

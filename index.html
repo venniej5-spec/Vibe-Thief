@@ -7,33 +7,92 @@
 <title>VIBE THIEF 3D</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}
-canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}
+canvas{display:block;cursor:crosshair}#hud{position:fixed;inset:0;pointer-events:none}
 #brand{position:absolute;top:14px;left:14px;font-weight:900;font-size:20px;letter-spacing:1px;color:#45e2ff;text-shadow:0 2px 8px #000}
 #stats{position:absolute;top:42px;left:15px;font-size:12px;text-shadow:0 2px 5px #000}
 #hint{position:absolute;top:76px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#07121dcc;font-size:12px;white-space:nowrap;text-align:center}
-#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);opacity:.8}
-#joy{position:absolute;left:18px;bottom:22px;width:122px;height:122px;border:2px solid #ffffff88;background:#15243288;border-radius:50%;pointer-events:auto;touch-action:none}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);opacity:.85}
+#joy{position:absolute;left:18px;bottom:78px;width:122px;height:122px;border:2px solid #ffffff88;background:#15243288;border-radius:50%;pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:37px;top:37px;width:44px;height:44px;background:#42dfffcc;border:2px solid #fff;border-radius:50%}
-#buttons{position:absolute;right:15px;bottom:22px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
-button{border:1px solid #65e7ff;background:#102e43eF;color:#fff;border-radius:13px;padding:13px 15px;font-weight:800;font-size:12px;min-width:88px;touch-action:manipulation}
+#buttons{position:absolute;right:15px;bottom:78px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
+button{border:1px solid #65e7ff;background:#102e43eF;color:#fff;border-radius:13px;padding:11px 14px;font-weight:800;font-size:12px;min-width:92px;touch-action:manipulation;cursor:pointer}
 #look{position:absolute;right:0;top:0;width:58%;height:70%;pointer-events:auto;touch-action:none}
 #footer{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff99;white-space:nowrap}
+
+/* Minecraft-style hotbar & inventory */
+#hotbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:#1b1b1be6;border:2px solid #555;border-radius:6px;pointer-events:auto}
+.slot{position:relative;width:44px;height:44px;background:#3a3a3a;border:2px solid #222;box-shadow:inset 2px 2px 0 #6e6e6e,inset -2px -2px 0 #1f1f1f;display:flex;align-items:center;justify-content:center;font-size:20px;user-select:none}
+.slot.active{border-color:#45e2ff;box-shadow:0 0 0 1px #45e2ff,inset 2px 2px 0 #8beeff}
+.slot .qty{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:900;color:#fff;text-shadow:1px 1px 0 #000}
+#invModal{display:none;position:fixed;inset:0;background:#00000099;align-items:center;justify-content:center;z-index:20;pointer-events:auto}
+#invModal.open{display:flex}
+#invPanel{background:#2b2b2b;border:3px solid #6b6b6b;box-shadow:inset 2px 2px 0 #8f8f8f,0 12px 32px #000;padding:14px;border-radius:8px;width:460px;max-width:94vw;max-height:86vh;overflow-y:auto}
+#invHeader{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:900;font-size:14px;color:#ffd86b}
+#invGrid{display:grid;grid-template-columns:repeat(9,44px);gap:4px;max-width:100%;overflow-x:auto}
+#invInfo{margin-top:10px;font-size:12px;color:#d8eef7;min-height:18px}
+#stolenSection{margin-top:14px;border-top:1px solid #555;padding-top:10px}
+#stolenSection h3{margin:0 0 8px;font-size:12px;letter-spacing:.5px;color:#45e2ff;text-transform:uppercase}
+table.stolen-table{width:100%;border-collapse:collapse;font-size:12px;background:#1e2429}
+table.stolen-table th,table.stolen-table td{border:1px solid #3d4852;padding:6px 8px;text-align:left}
+table.stolen-table th{background:#121a21;color:#ffd86b}
+table.stolen-table tfoot td{background:#121a21;font-weight:800;color:#45e2ff}
+.num{text-align:right}
+#fatal{display:none;position:fixed;inset:0;background:#0b1f3a;color:#fff;padding:24px;z-index:50;font-family:monospace}
 </style>
 </head>
 <body>
 <div id="hud">
- <div id="brand">VIBE THIEF 3D</div><div id="stats">ON FOOT · CASH $0</div>
- <div id="hint">Explore the neighbourhood. Find the glowing loot.</div><div id="cross"></div>
+ <div id="brand">VIBE THIEF 3D</div><div id="stats">1ST PERSON · CASH $0</div>
+ <div id="hint">Click view to lock mouse (or drag right). Find the glowing loot.</div><div id="cross"></div>
  <div id="look"></div>
  <div id="joy"><div id="nub"></div></div>
- <div id="buttons"><button id="action">INTERACT</button><button id="sneak">SNEAK: OFF</button><button id="jump">JUMP</button></div>
- <div id="footer">LEFT JOYSTICK: MOVE · DRAG RIGHT SIDE: LOOK</div>
+ <div id="buttons">
+   <button id="action">INTERACT</button>
+   <button id="sneak">SNEAK: OFF</button>
+   <button id="jump">JUMP</button>
+   <button id="invBtn">BAG (I)</button>
+ </div>
+ <div id="hotbar"></div>
+ <div id="footer">WASD / JOYSTICK: MOVE · MOUSE / DRAG: LOOK · E: INTERACT · I: INVENTORY</div>
 </div>
+
+<div id="invModal" aria-hidden="true">
+  <div id="invPanel">
+    <div id="invHeader"><span>STOLEN LOOT INVENTORY</span><button id="closeInv" style="min-width:auto;padding:4px 10px">X</button></div>
+    <div id="invGrid"></div>
+    <div id="invInfo">Select a slot to inspect stolen items.</div>
+    <div id="stolenSection">
+      <h3>Things We Stole</h3>
+      <table class="stolen-table">
+        <thead>
+          <tr><th>Item</th><th class="num">Qty</th><th class="num">Value</th><th class="num">Subtotal</th></tr>
+        </thead>
+        <tbody id="stolenTableBody">
+          <tr><td colspan="4" style="color:#9fb2bf;text-align:center">Nothing stolen yet.</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3">Total Stolen Value</td><td class="num" id="stolenTotal">$0</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+<div id="fatal"></div>
+
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const fatalEl=document.querySelector('#fatal');
+function showFatal(msg){fatalEl.style.display='block';fatalEl.textContent='Renderer Error:\n'+msg;}
+addEventListener('error',e=>showFatal(e.message||'Unknown script error'));
+addEventListener('unhandledrejection',e=>showFatal(String(e.reason||'Promise rejection')));
+
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc5d5);scene.fog=new THREE.Fog(0x9cc5d5,45,150);
-const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,220);
+// Strict first-person camera (no third-person toggle or external body mesh)
+const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,220);
+scene.add(camera);
+
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showFatal('WebGL context lost. Reload to recover.');});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x65705d,2));
 const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-25,45,20);scene.add(sun);
@@ -46,35 +105,129 @@ box(14,.12,180,0x30383c,0,-.03,0);box(180,.12,14,0x30383c,0,-.02,0);
 for(let i=-80;i<=80;i+=7){box(.12,.015,2.6,0xe5d9a8,i,-.0,0);box(2.6,.015,.12,0xe5d9a8,0,.0,i);}
 for(let x=-65;x<=65;x+=22){for(let z=-65;z<=65;z+=22){if(Math.abs(x)<17||Math.abs(z)<17)continue;house(x,z,10,10,6+Math.random()*4,[0xc58b62,0xb5a17e,0x83999a,0xd0b77d][Math.floor(Math.random()*4)]);tree(x+7,z+7);}}
 for(let z=-55;z<=55;z+=18){box(.25,5,.25,0x454c50,9,2.5,z);box(1.2,.2,.5,0xffe6a0,9,5,z);}
+
+// First-person right hand & sleeve only (view-model)
+const handRig=new THREE.Group();
+handRig.position.set(0.36,-0.32,-0.58);
+camera.add(handRig);
+const sleeve=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.16,0.34),mat(0x223344));sleeve.position.set(0,0,0.16);handRig.add(sleeve);
+const palm=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.1,0.16),mat(0xd9a27c));palm.position.set(0,0,-0.04);handRig.add(palm);
+const thumb=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.1),mat(0xc9916b));thumb.position.set(-0.07,0.02,-0.08);thumb.rotation.y=0.45;handRig.add(thumb);
+const fingers=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.055,0.09),mat(0xd9a27c));fingers.position.set(0,-0.01,-0.14);handRig.add(fingers);
+
+let actionAnim=0;
+function triggerHandAction(){actionAnim=1;}
+
 const player={x:0,z:24,yaw:0,pitch:0,eye:1.65,vy:0,onGround:true};
 let cash=0,sneaking=false,lootTaken=false,nearLoot=false;
+
+// Inventory state: 27 slots (top 9 = hotbar) + stolen ledger
+const SLOT_COUNT=27;
+const inventory=Array.from({length:SLOT_COUNT},()=>null);
+const stolenLedger=new Map();
+let selectedSlot=0;
+
+function renderStolenTable(){
+  const tbody=document.querySelector('#stolenTableBody');
+  const totalEl=document.querySelector('#stolenTotal');
+  const rows=[...stolenLedger.values()];
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="4" style="color:#9fb2bf;text-align:center">Nothing stolen yet.</td></tr>';
+    totalEl.textContent='$0';
+    return;
+  }
+  let total=0;
+  tbody.innerHTML=rows.map(item=>{
+    const sub=item.qty*item.value;
+    total+=sub;
+    return `<tr><td>${item.icon} ${item.name}</td><td class="num">${item.qty}</td><td class="num">$${item.value}</td><td class="num">$${sub}</td></tr>`;
+  }).join('');
+  totalEl.textContent='$'+total;
+}
+
+function renderInventory(){
+  const hotbarEl=document.querySelector('#hotbar');
+  const gridEl=document.querySelector('#invGrid');
+  hotbarEl.innerHTML='';gridEl.innerHTML='';
+  for(let i=0;i<SLOT_COUNT;i++){
+    const item=inventory[i];
+    const makeSlot=()=>{
+      const el=document.createElement('div');
+      el.className='slot'+(i===selectedSlot?' active':'');
+      if(item){
+        el.innerHTML=`<span>${item.icon}</span><span class="qty">${item.qty>1?item.qty:''}</span>`;
+      }
+      el.onclick=()=>{
+        selectedSlot=i;
+        renderInventory();
+        document.querySelector('#invInfo').textContent=item
+          ? `${item.name} (x${item.qty}) — Est. value $${item.value * item.qty}`
+          : `Slot ${i+1}: Empty`;
+      };
+      return el;
+    };
+    if(i<9)hotbarEl.appendChild(makeSlot());
+    gridEl.appendChild(makeSlot());
+  }
+  renderStolenTable();
+}
+
+function addItem(item){
+  const qty=item.qty||1;
+  const existing=inventory.findIndex(s=>s&&s.id===item.id);
+  if(existing!==-1){inventory[existing].qty+=qty;}
+  else{
+    const empty=inventory.findIndex(s=>s===null);
+    if(empty===-1)return false;
+    inventory[empty]={...item,qty};
+  }
+  const prev=stolenLedger.get(item.id);
+  if(prev)prev.qty+=qty;
+  else stolenLedger.set(item.id,{id:item.id,name:item.name,icon:item.icon,value:item.value,qty});
+  renderInventory();
+  return true;
+}
+renderInventory();
+
+const invModal=document.querySelector('#invModal');
+function toggleInv(force){
+  const open=typeof force==='boolean'?force:!invModal.classList.contains('open');
+  invModal.classList.toggle('open',open);
+  invModal.setAttribute('aria-hidden',String(!open));
+  if(open){if(document.pointerLockElement)document.exitPointerLock();renderStolenTable();}
+}
+document.querySelector('#invBtn').onclick=()=>toggleInv();
+document.querySelector('#closeInv').onclick=()=>toggleInv(false);
+
 const loot=new THREE.Group();loot.position.set(3,0,8);scene.add(loot);
-const chest=box(.9,.65,.65,0xb77a24,0,.38,0,loot);box(.95,.12,.68,0xf2c65e,0,.55,0,loot);const glow=new THREE.PointLight(0xffc64a,2,8);glow.position.set(0,1.3,0);loot.add(glow);
+box(.9,.65,.65,0xb77a24,0,.38,0,loot);box(.95,.12,.68,0xf2c65e,0,.55,0,loot);const glow=new THREE.PointLight(0xffc64a,2,8);glow.position.set(0,1.3,0);loot.add(glow);
 const car=new THREE.Group();car.position.set(-5,0,17);scene.add(car);box(2.1,.7,3.8,0x168bb0,0,.65,0,car);box(1.65,.8,1.8,0x263c4c,0,1.35,-.15,car);for(const x of [-1,1])for(const z of [-1.2,1.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,8),mat(0x202326));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);car.add(w);}
-const keys={};onkeydown=e=>keys[e.key.toLowerCase()]=true;onkeyup=e=>keys[e.key.toLowerCase()]=false;
+
+// Desktop Pointer Lock look (first-person mouse aim)
+renderer.domElement.addEventListener('click',()=>{
+  if(!invModal.classList.contains('open')&&renderer.domElement.requestPointerLock){
+    renderer.domElement.requestPointerLock();
+  }
+});
+document.addEventListener('mousemove',e=>{
+  if(document.pointerLockElement!==renderer.domElement||invModal.classList.contains('open'))return;
+  player.yaw-=e.movementX*.0028;
+  player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*.0025,-1.05,1.05);
+});
+
+const keys={};
+onkeydown=e=>{
+  const k=e.key.toLowerCase();
+  keys[k]=true;
+  if(k==='i'||k==='tab'){e.preventDefault();toggleInv();}
+  if(k==='e')doInteract();
+  if(k===' '&&player.onGround){player.vy=6;player.onGround=false;}
+  if(k>='1'&&k<='9'){selectedSlot=Number(k)-1;renderInventory();}
+};
+onkeyup=e=>keys[e.key.toLowerCase()]=false;
+
 let joyX=0,joyY=0;const joy=document.querySelector('#joy'),nub=document.querySelector('#nub');
 function setJoy(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const l=Math.hypot(x,y)||1;if(l>42){x=x/l*42;y=y/l*42;}joyX=x/42;joyY=y/42;nub.style.transform=`translate(${x}px,${y}px)`;}
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);setJoy(e)};joy.onpointermove=e=>{if(e.buttons)setJoy(e)};function resetJoy(){joyX=joyY=0;nub.style.transform='translate(0,0)'}joy.onpointerup=resetJoy;joy.onpointercancel=resetJoy;
 let lookId=null,lastX=0,lastY=0;const look=document.querySelector('#look');
-look.onpointerdown=e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)};
-look.onpointermove=e=>{if(lookId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.005;player.pitch=THREE.MathUtils.clamp(player.pitch-dy*.004,-1.05,1.05)};
-look.onpointerup=look.onpointercancel=()=>lookId=null;
-function say(t){document.querySelector('#hint').textContent=t;}
-document.querySelector('#sneak').onclick=()=>{sneaking=!sneaking;document.querySelector('#sneak').textContent='SNEAK: '+(sneaking?'ON':'OFF');say(sneaking?'You are moving quietly.':'You are walking normally.')};
-document.querySelector('#jump').onclick=()=>{if(player.onGround){player.vy=6;player.onGround=false}};
-document.querySelector('#action').onclick=()=>{if(nearLoot&&!lootTaken){lootTaken=true;cash+=250;loot.visible=false;say('Loot collected! +$250. Explore the city for more.');document.querySelector('#stats').textContent='ON FOOT · CASH $'+cash;}else if(Math.hypot(player.x-car.position.x,player.z-car.position.z)<4){say('Car found! Vehicle driving will be added in the next build.');}else say('Nothing nearby. Walk towards the glowing loot chest.');};
-const clock=new THREE.Clock();let elapsed=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
-let sx=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),sy=joyY+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(sx,sy);if(len>1){sx/=len;sy/=len;}
-const speed=sneaking?2.1:4.3;const forwardX=-Math.sin(player.yaw),forwardZ=-Math.cos(player.yaw),rightX=Math.cos(player.yaw),rightZ=-Math.sin(player.yaw);
-player.x+=(forwardX*(-sy)+rightX*sx)*speed*dt;player.z+=(forwardZ*(-sy)+rightZ*sx)*speed*dt;
-player.vy-=15*dt;player.eye+=player.vy*dt;if(player.eye<1.65){player.eye=1.65;player.vy=0;player.onGround=true;}
-player.x=THREE.MathUtils.clamp(player.x,-82,82);player.z=THREE.MathUtils.clamp(player.z,-82,82);
-camera.position.set(player.x,player.eye+(sneaking?-.45:0),player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);
-loot.rotation.y=elapsed*.6;loot.position.y=.12+Math.sin(elapsed*2)*.12;glow.intensity=1.5+Math.sin(elapsed*4)*.5;
-nearLoot=!lootTaken&&Math.hypot(player.x-3,player.z-8)<3.2;
-if(nearLoot)say('Press INTERACT to collect the loot!');renderer.render(scene,camera);}
-animate();
-onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));};
-</script>
-</body></html>
+look.onpointerdown=e

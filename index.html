@@ -53,7 +53,7 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
 <body>
 <div id="hud">
  <div id="brand">VIBE THIEF 3D</div>
- <div id="stats">ON FOOT · CASH $200 · BAG 0/5 · TRUNK 0/13</div>
+ <div id="stats">ON FOOT · CASH $500 · BAG 0/5 · TRUNK 0/13</div>
  <div id="alertBar">ALERT: CLEAR · TOOLS: 0 PICK · 0 HACK · 0 AMMO</div>
  <div id="hint">Expanded city + forest + rough dirt loop. Drive (F) for tight cornering or rob the 5 houses.</div>
  <div id="cross"></div>
@@ -63,6 +63,7 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
    <button id="driveBtn">DRIVE (F)</button>
    <button id="action">INTERACT (E)</button>
    <button id="shootBtn">SHOOT (G)</button>
+   <button id="trunkBtn">TRUNK (X)</button>
    <button id="trunkGrab" disabled>TRUNK GRAB</button>
    <button id="trunkDrop" disabled>TRUNK DROP</button>
    <button id="shopBtn">TOOLS (B)</button>
@@ -72,7 +73,7 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
  </div>
  <canvas id="minimap" width="164" height="164"></canvas>
  <div id="hotbar"></div>
- <div id="footer">WASD: MOVE/DRIVE · F: CAR · E: STEAL/BREACH · G: SHOOT · B: TOOLS · I: BAG</div>
+ <div id="footer">WASD: MOVE/DRIVE · F: CAR · E: STEAL/BREACH · G: SHOOT · B: TOOLS · I: BAG · X: TRUNK</div>
 </div>
 
 <div id="invModal" class="modal" aria-hidden="true">
@@ -95,7 +96,7 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
 <div id="shopModal" class="modal" aria-hidden="true">
   <div class="panel">
     <div class="panel-hdr"><span>BLACK MARKET TOOL SHOP</span><button id="closeShop" style="min-width:auto;padding:4px 10px">X</button></div>
-    <div id="shopCash" style="font-size:12px;color:#45e2ff;margin-bottom:8px">Cash: $200</div>
+    <div id="shopCash" style="font-size:12px;color:#45e2ff;margin-bottom:8px">Cash: $500</div>
     <div class="row-actions">
       <button id="buyPick">LOCKPICK ($60)</button>
       <button id="buyHack">HACKER ($110)</button>
@@ -372,7 +373,8 @@ const trunkVisuals=new THREE.Group();trunkVisuals.position.set(0,.99,1.75);car.a
 
 const player={x:0,z:32,yaw:0,pitch:0,eye:1.65,vy:0,onGround:true};
 let sneaking=false,inCar=false,busted=false;
-let cash=200,alertLevel=0,lockpicks=1,hackers=1,hasGun=false,ammo=0;
+let trunkOpen=false;                                    // X toggles the trunk lid manually
+let cash=500,alertLevel=0,lockpicks=1,hackers=1,hasGun=false,ammo=0;
 const BAG_MAX=5,TRUNK_MAX=13;
 const bagItems=[],trunkItems=[];
 let selectedSlot=0;
@@ -408,6 +410,8 @@ function syncUI(){
   tbody.innerHTML=all.length?all.map(x=>`<tr><td>${x.icon} ${x.name}</td><td class="num">${x.where}</td><td class="num">${x.weight}kg</td><td class="num">$${x.value}</td></tr>`).join(''):'<tr><td colspan="4" style="color:#9fb2bf;text-align:center">Nothing stolen yet.</td></tr>';
   document.querySelector('#stolenTotal').textContent='$'+val;
   syncTrunkVisuals();
+  const tb=document.querySelector('#trunkBtn');
+  if(tb)tb.textContent='TRUNK: '+(trunkOpen?'OPEN':'SHUT');
 }
 syncUI();
 
@@ -550,7 +554,7 @@ function doInteract(){
     p.stolen=true;p.mesh.visible=false;bagItems.push({id:p.id,name:p.name,icon:p.icon,value:p.value,weight:p.weight});
     alertLevel=Math.min(100,alertLevel+14);syncUI();say(`Stole ${p.name} ($${p.value}).`);return;
   }
-  if(nearTrunk()){if(bagItems.length)dropToTrunk();else grabFromTrunk();}
+  if(nearTrunk()&&trunkOpen){if(bagItems.length)dropToTrunk();else grabFromTrunk();}
 }
 
 function triggerBusted(reason){
@@ -571,6 +575,7 @@ document.querySelector('#buyGun').onclick=()=>{if(cash>=180){cash-=180;hasGun=tr
 document.querySelector('#buyAmmo').onclick=()=>{if(cash>=50){cash-=50;ammo+=6;syncUI();}};
 document.querySelector('#modalDropTrunk').onclick=dropToTrunk;document.querySelector('#modalGrabTrunk').onclick=grabFromTrunk;document.querySelector('#modalSellAll').onclick=sellAllLoot;
 document.querySelector('#trunkDrop').onclick=dropToTrunk;document.querySelector('#trunkGrab').onclick=grabFromTrunk;
+document.querySelector('#trunkBtn').onclick=()=>{trunkOpen=!trunkOpen;syncUI();};
 document.querySelector('#driveBtn').onclick=toggleDrive;document.querySelector('#action').onclick=doInteract;document.querySelector('#shootBtn').onclick=shootGun;
 document.querySelector('#sneak').onclick=()=>{sneaking=!sneaking;document.querySelector('#sneak').textContent='SNEAK: '+(sneaking?'ON':'OFF');};
 document.querySelector('#jump').onclick=()=>{if(!inCar&&player.onGround){player.vy=5.8;player.onGround=false;}};
@@ -579,7 +584,7 @@ renderer.domElement.addEventListener('click',()=>{if(!inCar&&!busted&&!invModal.
 document.addEventListener('mousemove',e=>{if(inCar||busted||document.pointerLockElement!==renderer.domElement)return;player.yaw-=e.movementX*.0028;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*.0025,-1.05,1.05);});
 
 const keys={};
-onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='i'||k==='tab'){e.preventDefault();toggleModal(invModal);}if(k==='b'){e.preventDefault();toggleModal(shopModal);}if(k==='f')toggleDrive();if(k==='e')doInteract();if(k==='g')shootGun();if(k===' '&&!inCar&&player.onGround){player.vy=5.8;player.onGround=false;}if(k>='1'&&k<='5'){selectedSlot=Number(k)-1;syncUI();}};
+onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='i'||k==='tab'){e.preventDefault();toggleModal(invModal);}if(k==='b'){e.preventDefault();toggleModal(shopModal);}if(k==='f')toggleDrive();if(k==='e')doInteract();if(k==='g')shootGun();if(k==='x'){trunkOpen=!trunkOpen;syncUI();}if(k===' '&&!inCar&&player.onGround){player.vy=5.8;player.onGround=false;}if(k>='1'&&k<='5'){selectedSlot=Number(k)-1;syncUI();}};
 onkeyup=e=>keys[e.key.toLowerCase()]=false;
 
 let joyX=0,joyY=0;const joy=document.querySelector('#joy'),nub=document.querySelector('#nub');
@@ -637,7 +642,8 @@ function animate(){
     }
   }
 
-  const wantTrunk=nearTrunk()||trunkItems.length>0?1:0;
+  // trunk lid only opens when the player toggles it with X
+  const wantTrunk=trunkOpen?1:0;
   carState.trunkOpen+=(wantTrunk-carState.trunkOpen)*Math.min(1,dt*6);
   trunkPivot.rotation.x=-carState.trunkOpen*1.05;
 
@@ -662,14 +668,14 @@ function animate(){
     else{const bob=moving?Math.sin(elapsed*(sneaking?6:9.5))*.016:Math.sin(elapsed*2)*.004;handRig.position.set(.36,-.32+bob,-.58);handRig.rotation.set(0,0,0);}
   }
 
-  const atTrunk=!inCar&&nearTrunk();
+  const atTrunk=!inCar&&nearTrunk()&&trunkOpen;
   document.querySelector('#trunkGrab').disabled=!(atTrunk&&trunkItems.length>0&&bagItems.length<BAG_MAX);
   document.querySelector('#trunkDrop').disabled=!(atTrunk&&bagItems.length>0&&trunkItems.length<TRUNK_MAX);
   const d=findNearestDoor(),p=findNearestProp();
   if(nearShop())say('Press E to SELL ALL stolen loot at the Pawn Shop.');
   else if(d)say(`Press E to ${d.type==='hack'?'HACK':'LOCKPICK'} this house door.`);
   else if(p)say(`Press E to steal ${p.name} (${p.weight}kg, $${p.value}).`);
-  else if(atTrunk)say(`Open trunk (${trunkItems.length}/${TRUNK_MAX}): TRUNK DROP / GRAB.`);
+  else if(!inCar&&nearTrunk())say(trunkOpen?`Open trunk (${trunkItems.length}/${TRUNK_MAX}): TRUNK DROP / GRAB.`:'Press X to open the trunk.');
   else if(!inCar&&nearCar())say('Press F to drive.');
 
   if(mapAccum>=0.066){mapAccum=0;drawMinimap();}

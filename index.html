@@ -21,6 +21,10 @@ button{border:1px solid #65e7ff;background:#102e43eF;color:#fff;border-radius:13
 #look{position:absolute;right:0;top:0;width:58%;height:70%;pointer-events:auto;touch-action:none}
 #footer{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff99;white-space:nowrap}
 body.immersive{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden}body.immersive canvas{width:100%;height:100%}body.immersive #hud{height:100dvh}#settingsPanel{max-height:85dvh;overflow:auto}
+
+#robberyPanel{display:none;position:fixed;z-index:150;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,92vw);padding:20px;background:#071522f5;border:1px solid #45e2ff;border-radius:18px;text-align:center;box-shadow:0 12px 50px #000b;pointer-events:auto}
+#robberyPanel.open{display:block}#robberyPanel h2{color:#45e2ff;margin:0 0 8px}#robberyPanel p{font-size:13px;line-height:1.5;color:#d4e4ec}
+#hackButtons{display:flex;gap:10px;justify-content:center;margin:15px 0}#hackButtons button{min-width:65px;font-size:20px}#robberyPanel button{margin:4px}
 </style>
 </head>
 <body>
@@ -105,7 +109,14 @@ player.x=THREE.MathUtils.clamp(player.x,-82,82);player.z=THREE.MathUtils.clamp(p
 camera.position.set(player.x,player.eye+(sneaking?-.45:0),player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);
 loot.rotation.y=elapsed*.6;loot.position.y=.12+Math.sin(elapsed*2)*.12;glow.intensity=1.5+Math.sin(elapsed*4)*.5;
 nearLoot=!lootTaken&&Math.hypot(player.x-3,player.z-8)<3.2;
-if(nearLoot)say('Press INTERACT to collect the loot!');renderer.render(scene,camera);}
+if(nearLoot)say('Press INTERACT to collect the loot!');
+const nearTool=!hasLockpick&&Math.hypot(player.x+4,player.z-8)<3;
+const nearDoor=Math.hypot(player.x,player.z+19.8)<4;
+if(nearTool)say('LOCKPICK TOOL nearby — press INTERACT to collect.');
+else if(nearDoor&&!insideHouse)say(houseUnlocked?'House unlocked — press INTERACT to enter.':(hasLockpick?'Locked house — press INTERACT to pick the lock.':'Find the lockpick tool first.'));
+else if(insideHouse&&Math.hypot(player.x+3,player.z+23)<3&&!lootTaken)say('Valuables found — press INTERACT to collect $400.');
+else if(insideHouse&&Math.hypot(player.x-3,player.z+23)<3&&!safeOpened)say('Electronic safe — press INTERACT to hack it for $750.');
+renderer.render(scene,camera);}
 animate();
 onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));};
 </script>

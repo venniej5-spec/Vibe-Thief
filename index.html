@@ -99,6 +99,8 @@ document.addEventListener('mousemove',e=>{if(document.pointerLockElement===rende
 document.querySelector('#sneak').onclick=()=>{sneaking=!sneaking;document.querySelector('#sneak').textContent='SNEAK: '+(sneaking?'ON':'OFF');say(sneaking?'You are moving quietly.':'You are walking normally.')};
 document.querySelector('#jump').onclick=()=>{if(player.onGround){player.vy=6;player.onGround=false}};
 document.querySelector('#action').onclick=()=>{if(nearLoot&&!lootTaken){lootTaken=true;cash+=250;loot.visible=false;say('Loot collected! +$250. Explore the city for more.');document.querySelector('#stats').textContent='ON FOOT · CASH $'+cash;}else if(Math.hypot(player.x-car.position.x,player.z-car.position.z)<4){say('Car found! Vehicle driving will be added in the next build.');}else say('Nothing nearby. Walk towards the glowing loot chest.');};
+// Prevent missing robbery-state variables from crashing the render loop.
+let hasLockpick=false,insideHouse=false,houseUnlocked=false,safeOpened=false;
 const clock=new THREE.Clock();let elapsed=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
 let sx=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),sy=joyY+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(sx,sy);if(len>1){sx/=len;sy/=len;}

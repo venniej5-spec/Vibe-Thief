@@ -10,68 +10,127 @@
 canvas{display:block;cursor:crosshair}#hud{position:fixed;inset:0;pointer-events:none}
 #brand{position:absolute;top:14px;left:14px;font-weight:900;font-size:20px;letter-spacing:1px;color:#45e2ff;text-shadow:0 2px 8px #000}
 #stats{position:absolute;top:42px;left:15px;font-size:12px;text-shadow:0 2px 5px #000}
-#hint{position:absolute;top:76px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#07121dcc;font-size:12px;white-space:nowrap;text-align:center}
-#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);opacity:.8}
+#alertBar{position:absolute;top:62px;left:15px;font-size:12px;font-weight:800;color:#ffd166;text-shadow:0 2px 5px #000}
+#hint{position:absolute;top:92px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#07121dcc;font-size:12px;white-space:nowrap;text-align:center}
+#cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);opacity:.85}
 #joy{position:absolute;left:18px;bottom:86px;width:120px;height:120px;border:2px solid #ffffff88;background:#15243288;border-radius:50%;pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:36px;top:36px;width:44px;height:44px;background:#42dfffcc;border:2px solid #fff;border-radius:50%}
-#buttons{position:absolute;right:15px;bottom:86px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
-button{border:1px solid #65e7ff;background:#102e43ef;color:#fff;border-radius:12px;padding:10px 13px;font-weight:800;font-size:12px;min-width:112px;touch-action:manipulation;cursor:pointer}
+#buttons{position:absolute;right:15px;bottom:196px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}
+button{border:1px solid #65e7ff;background:#102e43ef;color:#fff;border-radius:11px;padding:7px 11px;font-weight:800;font-size:11px;min-width:112px;touch-action:manipulation;cursor:pointer}
 button:disabled{opacity:.4;cursor:not-allowed}
+#minimap{position:absolute;right:15px;bottom:24px;width:164px;height:164px;border:2px solid #65e7ffaa;border-radius:12px;background:#11191ee6;box-shadow:0 6px 18px #00000088}
 #look{position:absolute;right:0;top:0;width:58%;height:70%;pointer-events:auto;touch-action:none}
 #footer{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffaa;white-space:nowrap}
 
-/* Stable 5-slot bag hotbar */
 #hotbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%) translateZ(0);display:flex;gap:5px;padding:5px;background:#1b1b1be6;border:2px solid #555;border-radius:6px;pointer-events:auto}
 .slot{position:relative;width:46px;height:46px;background:#34383d;border:2px solid #1f2226;box-shadow:inset 2px 2px 0 #5b626b;display:flex;align-items:center;justify-content:center;font-size:21px;user-select:none}
 .slot.active{border-color:#45e2ff;box-shadow:0 0 0 1px #45e2ff}
-.slot .qty{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:900;color:#ffd86b;text-shadow:1px 1px 0 #000}
+.slot .qty{position:absolute;right:3px;bottom:1px;font-size:10px;font-weight:900;color:#ffd86b;text-shadow:1px 1px 0 #000}
 
-#invModal{display:none;position:fixed;inset:0;background:#00000099;align-items:center;justify-content:center;z-index:20;pointer-events:auto}
-#invModal.open{display:flex}
-#invPanel{background:#23272c;border:2px solid #5d6770;padding:14px;border-radius:8px;width:460px;max-width:94vw;max-height:86vh;overflow-y:auto}
-#invHeader{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:900;font-size:14px;color:#ffd86b}
-#invInfo{margin:8px 0;font-size:12px;color:#d8eef7}
+.modal{display:none;position:fixed;inset:0;background:#000000a8;align-items:center;justify-content:center;z-index:25;pointer-events:auto}
+.modal.open{display:flex}
+.panel{background:#23272c;border:2px solid #5d6770;padding:14px;border-radius:8px;width:470px;max-width:94vw;max-height:86vh;overflow-y:auto}
+.panel-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:900;font-size:14px;color:#ffd86b}
 .row-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 table.stolen-table{width:100%;border-collapse:collapse;font-size:12px;background:#181c20;margin-top:10px}
 table.stolen-table th,table.stolen-table td{border:1px solid #353e47;padding:6px 8px;text-align:left}
 table.stolen-table th{background:#111519;color:#ffd86b}
 table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
 .num{text-align:right}
-#fatal{display:none;position:fixed;inset:0;background:#180c12;color:#ffd6dc;padding:24px;z-index:50;font-family:monospace;white-space:pre-wrap}
+
+#lockTrack{position:relative;height:28px;background:#14181c;border:2px solid #555;border-radius:6px;margin:12px 0;overflow:hidden}
+#lockZone{position:absolute;top:0;bottom:0;left:42%;width:16%;background:#2ec4b688;border-left:2px solid #2ec4b6;border-right:2px solid #2ec4b6}
+#lockNeedle{position:absolute;top:0;bottom:0;width:6px;left:0;background:#ffbe0b}
+.code-row{display:flex;gap:6px;margin:10px 0}
+.code-btn{flex:1;padding:10px;font-size:14px}
+
+#bustedScreen{display:none;position:fixed;inset:0;background:rgba(138,8,18,0.92);z-index:45;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;pointer-events:auto}
+#bustedScreen.open{display:flex}
+#bustedScreen h1{margin:0;font-size:52px;letter-spacing:4px;text-shadow:0 4px 18px #000}
+#fatal{display:none;position:fixed;inset:0;background:#180c12;color:#ffd6dc;padding:24px;z-index:60;font-family:monospace;white-space:pre-wrap}
 </style>
 </head>
 <body>
 <div id="hud">
- <div id="brand">VIBE THIEF 3D</div><div id="stats">ON FOOT · BAG 0/5 · TRUNK 0/13 · $0</div>
- <div id="hint">Drive the car (F) or enter the open house on the left lot (-22, 16).</div><div id="cross"></div>
+ <div id="brand">VIBE THIEF 3D</div>
+ <div id="stats">ON FOOT · CASH $200 · BAG 0/5 · TRUNK 0/13</div>
+ <div id="alertBar">ALERT: CLEAR · TOOLS: 0 PICK · 0 HACK · 0 AMMO</div>
+ <div id="hint">Expanded city + forest + rough dirt loop. Drive (F) for tight cornering or rob the 5 houses.</div>
+ <div id="cross"></div>
  <div id="look"></div>
  <div id="joy"><div id="nub"></div></div>
  <div id="buttons">
    <button id="driveBtn">DRIVE (F)</button>
    <button id="action">INTERACT (E)</button>
+   <button id="shootBtn">SHOOT (G)</button>
    <button id="trunkGrab" disabled>TRUNK GRAB</button>
    <button id="trunkDrop" disabled>TRUNK DROP</button>
+   <button id="shopBtn">TOOLS (B)</button>
    <button id="sneak">SNEAK: OFF</button>
    <button id="jump">JUMP</button>
    <button id="invBtn">BAG (I)</button>
  </div>
+ <canvas id="minimap" width="164" height="164"></canvas>
  <div id="hotbar"></div>
- <div id="footer">WASD: MOVE/DRIVE · F: CAR · E: STEAL · I: BAG</div>
+ <div id="footer">WASD: MOVE/DRIVE · F: CAR · E: STEAL/BREACH · G: SHOOT · B: TOOLS · I: BAG</div>
 </div>
 
-<div id="invModal" aria-hidden="true">
-  <div id="invPanel">
-    <div id="invHeader"><span>BAG (MAX 5) &amp; TRUNK (MAX 13)</span><button id="closeInv" style="min-width:auto;padding:4px 10px">X</button></div>
-    <div id="invInfo">Heavier bags slow your walk. Stash loot in the car trunk!</div>
+<div id="invModal" class="modal" aria-hidden="true">
+  <div class="panel">
+    <div class="panel-hdr"><span>BAG (MAX 5) &amp; TRUNK (MAX 13)</span><button id="closeInv" style="min-width:auto;padding:4px 10px">X</button></div>
+    <div id="invInfo">Heavier bags slow your walk. Stash loot in the open car trunk!</div>
     <div class="row-actions">
       <button id="modalDropTrunk">DROP TO TRUNK</button>
       <button id="modalGrabTrunk">GRAB FROM TRUNK</button>
+      <button id="modalSellAll">SELL BAG + TRUNK (AT SHOP)</button>
     </div>
     <table class="stolen-table">
       <thead><tr><th>Item</th><th class="num">Where</th><th class="num">Wt</th><th class="num">Value</th></tr></thead>
       <tbody id="stolenTableBody"><tr><td colspan="4" style="color:#9fb2bf;text-align:center">Nothing stolen yet.</td></tr></tbody>
       <tfoot><tr><td colspan="3">Total Stolen Value</td><td class="num" id="stolenTotal">$0</td></tr></tfoot>
     </table>
+  </div>
+</div>
+
+<div id="shopModal" class="modal" aria-hidden="true">
+  <div class="panel">
+    <div class="panel-hdr"><span>BLACK MARKET TOOL SHOP</span><button id="closeShop" style="min-width:auto;padding:4px 10px">X</button></div>
+    <div id="shopCash" style="font-size:12px;color:#45e2ff;margin-bottom:8px">Cash: $200</div>
+    <div class="row-actions">
+      <button id="buyPick">LOCKPICK ($60)</button>
+      <button id="buyHack">HACKER ($110)</button>
+      <button id="buyGun">PISTOL + 6 AMMO ($180)</button>
+      <button id="buyAmmo">+6 AMMO ($50)</button>
+    </div>
+  </div>
+</div>
+
+<div id="breachModal" class="modal" aria-hidden="true">
+  <div class="panel">
+    <div class="panel-hdr"><span id="breachTitle">DOOR BREACH</span><button id="closeBreach" style="min-width:auto;padding:4px 10px">X</button></div>
+    <div id="breachDesc" style="font-size:12px;color:#d8eef7"></div>
+    <div id="lockGameBox" style="display:none">
+      <div id="lockTrack"><div id="lockZone"></div><div id="lockNeedle"></div></div>
+      <button id="lockHitBtn">STOP NEEDLE IN GREEN ZONE</button>
+    </div>
+    <div id="hackGameBox" style="display:none">
+      <div id="hackTarget" style="font-size:13px;font-weight:800;color:#45e2ff"></div>
+      <div class="code-row">
+        <button class="code-btn" data-c="1">1</button>
+        <button class="code-btn" data-c="2">2</button>
+        <button class="code-btn" data-c="3">3</button>
+        <button class="code-btn" data-c="4">4</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="bustedScreen">
+  <h1>BUSTED</h1>
+  <div id="bustedReason" style="font-size:15px;max-width:440px">Police caught you with stolen goods.</div>
+  <div class="row-actions" style="justify-content:center">
+    <button id="payBailBtn">PAY BAIL ($150 &amp; KEEP TRUNK)</button>
+    <button id="respawnBtn">RESPAWN (CLEAR ALERT)</button>
   </div>
 </div>
 <div id="fatal"></div>
@@ -85,291 +144,375 @@ addEventListener('error',e=>showFatal(e.message||'Script error'));
 addEventListener('unhandledrejection',e=>showFatal(String(e.reason||'Promise rejection')));
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x8aa2b3);
-scene.fog=new THREE.Fog(0x8aa2b3,45,155);
+scene.background=new THREE.Color(0x889fae);
+scene.fog=new THREE.Fog(0x889fae,65,245);
 
-const camera=new THREE.PerspectiveCamera(72,Math.max(1,innerWidth)/Math.max(1,innerHeight),.08,220);
+const camera=new THREE.PerspectiveCamera(68,Math.max(1,innerWidth)/Math.max(1,innerHeight),.08,320);
 scene.add(camera);
 
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showFatal('WebGL context lost. Reload to recover.');});
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showFatal('WebGL context lost.');});
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.body.prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xeaf2f8,0x4c544b,1.75));
-const sun=new THREE.DirectionalLight(0xfff1d6,1.65);
-sun.position.set(-28,48,22);
-scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xeaf2f8,0x4b5349,1.75));
+const sun=new THREE.DirectionalLight(0xfff1d6,1.65);sun.position.set(-45,70,35);scene.add(sun);
 
-// Rough black cement / asphalt road texture (NO painted lines)
-function makeRoughCementTexture(repX=1,repY=1){
-  const size=256;
-  const c=document.createElement('canvas');c.width=c.height=size;
-  const ctx=c.getContext('2d');
-  ctx.fillStyle='#24272b';ctx.fillRect(0,0,size,size);
-  for(let i=0;i<6000;i++){
-    const x=Math.random()*size,y=Math.random()*size,s=1+Math.random()*2.2;
-    const v=26+Math.floor(Math.random()*26);
-    ctx.fillStyle=`rgb(${v},${v+1},${v+2})`;ctx.fillRect(x,y,s,s);
+function makeRoughSurfaceTexture(baseHex,repX,repY,grain=5500){
+  const size=256,c=document.createElement('canvas');c.width=c.height=size;
+  const ctx=c.getContext('2d');ctx.fillStyle=baseHex;ctx.fillRect(0,0,size,size);
+  const base=parseInt(baseHex.slice(1),16);
+  const br=(base>>16)&255,bg=(base>>8)&255,bb=base&255;
+  for(let i=0;i<grain;i++){
+    const x=Math.random()*size,y=Math.random()*size,s=1+Math.random()*2.5;
+    const d=(Math.random()-.5)*28;
+    ctx.fillStyle=`rgb(${Math.max(0,Math.min(255,br+d))},${Math.max(0,Math.min(255,bg+d))},${Math.max(0,Math.min(255,bb+d))})`;
+    ctx.fillRect(x,y,s,s);
   }
-  const tex=new THREE.CanvasTexture(c);
-  tex.colorSpace=THREE.SRGBColorSpace;
-  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
-  tex.repeat.set(repX,repY);
-  return tex;
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.repeat.set(repX,repY);return tex;
 }
 
 const mat=(c)=>new THREE.MeshLambertMaterial({color:c});
-const roadMatNS=new THREE.MeshLambertMaterial({map:makeRoughCementTexture(2,18)});
-const roadMatEW=new THREE.MeshLambertMaterial({map:makeRoughCementTexture(18,2)});
-const curbMat=mat(0x7c8287);
-const sidewalkMat=mat(0x6b7075);
+const roadMatNS=new THREE.MeshLambertMaterial({map:makeRoughSurfaceTexture('#23262a',2,42)});
+const roadMatEW=new THREE.MeshLambertMaterial({map:makeRoughSurfaceTexture('#23262a',42,2)});
+const dirtMat=new THREE.MeshLambertMaterial({map:makeRoughSurfaceTexture('#5c4f41',36,4)});
+const curbMat=mat(0x7c8287),sidewalkMat=mat(0x6b7075);
 
 const colliders=[];
 function addCollider(x,z,w,d){colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});}
 function box(w,h,d,c,x,y,z,group=scene,solid=false,customMat=null){
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),customMat||mat(c));
-  m.position.set(x,y,z);group.add(m);
-  if(solid)addCollider(x,z,w,d);
-  return m;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),customMat||mat(c));m.position.set(x,y,z);group.add(m);
+  if(solid)addCollider(x,z,w,d);return m;
 }
-function tree(x,z){
-  box(.4,1.9,.4,0x5a4332,x,.95,z);
-  const a=new THREE.Mesh(new THREE.ConeGeometry(1.4,2.8,6),mat(0x3a5f42));a.position.set(x,2.9,z);scene.add(a);
-  const b=new THREE.Mesh(new THREE.ConeGeometry(1.05,2.1,6),mat(0x46704d));b.position.set(x,3.8,z);scene.add(b);
+function pineTree(x,z,scale=1){
+  box(.42*scale,2.2*scale,.42*scale,0x553f2f,x,1.1*scale,z);
+  const a=new THREE.Mesh(new THREE.ConeGeometry(1.5*scale,3.2*scale,6),mat(0x2f523a));a.position.set(x,3.3*scale,z);scene.add(a);
+  const b=new THREE.Mesh(new THREE.ConeGeometry(1.1*scale,2.4*scale,6),mat(0x396345));b.position.set(x,4.7*scale,z);scene.add(b);
 }
-
-// Simple, realistic muted houses (no cartoonish colors)
-const housePalette=[0x8c877f,0x7d838a,0x94897c,0x747b80,0x857c75];
 function simpleHouse(x,z,w,d,h,color){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   box(w,h,d,color,0,h/2,0,g);addCollider(x,z,w,d);
-  box(w+0.4,.32,d+0.4,0x3d4145,0,h+.16,0,g);
-  // Subtle recessed dark windows
-  for(const wx of [-w*0.24,w*0.24]){
-    box(w*0.2,h*0.24,.1,0x27333d,wx,h*0.58,d/2+.06,g);
-    box(w*0.2,h*0.24,.1,0x27333d,wx,h*0.58,-d/2-.06,g);
-  }
+  box(w+.4,.32,d+.4,0x3d4145,0,h+.16,0,g);
   box(.95,1.85,.12,0x473428,0,.92,d/2+.07,g);
 }
 
-// Ground, black cement roads (no lines), curbs & sidewalks
-box(180,1,180,0x4f614c,0,-.6,0);
-box(14,.1,180,0xffffff,0,-.03,0,scene,false,roadMatNS);
-box(180,.1,14,0xffffff,0,-.02,0,scene,false,roadMatEW);
+const MAP_LIMIT=195;
+box(440,1,440,0x4a5d47,0,-.6,0);
+box(15,.1,420,0xffffff,0,-.03,0,scene,false,roadMatNS);
+box(420,.1,15,0xffffff,0,-.02,0,scene,false,roadMatEW);
+box(8,.07,260,0xffffff,-115,-.035,0,scene,false,dirtMat);
+box(8,.07,260,0xffffff,115,-.035,0,scene,false,dirtMat);
+box(238,.07,8,0xffffff,0,-.035,-130,scene,false,dirtMat);
+box(238,.07,8,0xffffff,0,-.035,130,scene,false,dirtMat);
+
 for(const s of [-1,1]){
-  box(.3,.2,180,0xffffff,s*7.15,.06,0,scene,false,curbMat);
-  box(2.2,.14,180,0xffffff,s*8.35,.04,0,scene,false,sidewalkMat);
-  box(180,.2,.3,0xffffff,0,.06,s*7.15,scene,false,curbMat);
-  box(180,.14,2.2,0xffffff,0,.04,s*8.35,scene,false,sidewalkMat);
+  box(.3,.2,420,0xffffff,s*7.65,.06,0,scene,false,curbMat);
+  box(2.2,.14,420,0xffffff,s*8.85,.04,0,scene,false,sidewalkMat);
+  box(420,.2,.3,0xffffff,0,.06,s*7.65,scene,false,curbMat);
+  box(420,.14,2.2,0xffffff,0,.04,s*8.85,scene,false,sidewalkMat);
 }
 
-// Neighborhood grid (leaving (-22, 16) lot free for the robbable house)
-for(let x=-64;x<=64;x+=22){
-  for(let z=-64;z<=64;z+=22){
-    if(Math.abs(x)<17||Math.abs(z)<17)continue;
-    if(x===-20&&z===20)continue;
-    if(Math.hypot(x+22,z-16)<14)continue;
-    const col=housePalette[Math.floor(Math.random()*housePalette.length)];
-    simpleHouse(x,z,9.5,9.5,5.5+Math.random()*2.8,col);
-    tree(x+6.8,z+6.8);
+const houseSpots=[
+  {x:-28,z:22,type:'lock'},
+  {x:36,z:-28,type:'hack'},
+  {x:-68,z:-56,type:'lock'},
+  {x:78,z:64,type:'hack'},
+  {x:-26,z:-98,type:'lock'}
+];
+
+const forestDots=[];
+const housePalette=[0x8c877f,0x7d838a,0x94897c,0x747b80,0x857c75];
+for(let x=-140;x<=140;x+=28){
+  for(let z=-140;z<=140;z+=28){
+    if(Math.abs(x)<19||Math.abs(z)<19)continue;
+    if(x===28&&z===28)continue;
+    if(houseSpots.some(h=>Math.hypot(h.x-x,h.z-z)<16))continue;
+    const isOuterForest=Math.abs(x)>122||Math.abs(z)>122;
+    if(isOuterForest){
+      pineTree(x,z,1.15+(Math.random()*.45));
+      pineTree(x+7,z-5,.95);
+      forestDots.push([x,z]);
+    }else{
+      simpleHouse(x,z,10,10,5.5+Math.random()*3.2,housePalette[Math.floor(Math.random()*housePalette.length)]);
+      pineTree(x+7.5,z+7.5,.85);
+    }
   }
 }
-for(let z=-54;z<=54;z+=22){box(.2,4.8,.2,0x3c4146,9.2,2.4,z);box(.9,.16,.4,0xf2e4c2,9.2,4.8,z);}
 
-// Robbably house moved completely OFF the road onto lot (-22, 16)
-const interiorProps=[];
-function buildRobbableHouse(cx,cz){
-  const g=new THREE.Group();g.position.set(cx,0,cz);scene.add(g);
+const shopPos={x:26,z:22};
+const shopG=new THREE.Group();shopG.position.set(shopPos.x,0,shopPos.z);scene.add(shopG);
+box(6.5,3.5,5.5,0x59626b,0,1.75,0,shopG);addCollider(shopPos.x,shopPos.z,6.5,5.5);
+box(6.9,.3,5.9,0x2f353b,0,3.6,0,shopG);
+box(.65,1.65,.45,0x3a6b88,0,.85,3.1,shopG);
+box(.42,.42,.42,0xd9a882,0,1.9,3.1,shopG);
+
+const doors=[],props=[],guards=[];
+const lootCatalog=[
+  ['tv','Flatscreen TV','📺',450,3.5],
+  ['laptop','Laptop','💻',300,1.8],
+  ['watch','Gold Watch','⌚',180,0.4],
+  ['case','Tool Case','🧰',220,2.8],
+  ['safe','Cash Box','💵',360,2.1]
+];
+
+houseSpots.forEach((hs,idx)=>{
+  const g=new THREE.Group();g.position.set(hs.x,0,hs.z);scene.add(g);
   const w=10,d=10,h=4.0,t=0.45;
   box(w,.2,d,0x6e543b,0,.05,0,g);
   box(w+.4,.32,d+.4,0x3a3e42,0,h+.16,0,g);
-  box(w,h,t,0x9e9589,0,h/2,-d/2,g);addCollider(cx,cz-d/2,w,t);
-  box(t,h,d,0x9e9589,-w/2,h/2,0,g);addCollider(cx-w/2,cz,t,d);
-  box(t,h,d,0x9e9589,w/2,h/2,0,g);addCollider(cx+w/2,cz,t,d);
+  box(w,h,t,0x9e9589,0,h/2,-d/2,g);addCollider(hs.x,hs.z-d/2,w,t);
+  box(t,h,d,0x9e9589,-w/2,h/2,0,g);addCollider(hs.x-w/2,hs.z,t,d);
+  box(t,h,d,0x9e9589,w/2,h/2,0,g);addCollider(hs.x+w/2,hs.z,t,d);
   const sideW=(w-2.4)/2;
-  box(sideW,h,t,0x9e9589,-(1.2+sideW/2),h/2,d/2,g);addCollider(cx-(1.2+sideW/2),cz+d/2,sideW,t);
-  box(sideW,h,t,0x9e9589,(1.2+sideW/2),h/2,d/2,g);addCollider(cx+(1.2+sideW/2),cz+d/2,sideW,t);
+  box(sideW,h,t,0x9e9589,-(1.2+sideW/2),h/2,d/2,g);addCollider(hs.x-(1.2+sideW/2),hs.z+d/2,sideW,t);
+  box(sideW,h,t,0x9e9589,(1.2+sideW/2),h/2,d/2,g);addCollider(hs.x+(1.2+sideW/2),hs.z+d/2,sideW,t);
   box(2.4,h-2.5,t,0x4e3729,0,2.5+(h-2.5)/2,d/2,g);
-  // Minimal furniture
-  box(3.0,.72,1.0,0x404c54,-2.4,.42,-2.6,g);addCollider(cx-2.4,cz-2.6,3.0,1.0);
-  box(1.7,.48,.95,0x4f3b31,-2.4,.28,-1.0,g);addCollider(cx-2.4,cz-1.0,1.7,.95);
-  box(2.2,.95,.65,0x594238,2.5,.52,-3.2,g);addCollider(cx+2.5,cz-3.2,2.2,.65);
-  const lamp=new THREE.PointLight(0xffdfb0,2.0,11);lamp.position.set(0,3.1,0);g.add(lamp);
 
-  function addProp(id,name,icon,value,weight,lx,ly,lz,geoFn){
-    const prop=new THREE.Group();prop.position.set(cx+lx,ly,cz+lz);scene.add(prop);
-    geoFn(prop);
-    interiorProps.push({id,name,icon,value,weight,mesh:prop,stolen:false});
+  const doorMesh=box(2.2,2.4,.22,hs.type==='hack'?0x2a7f8e:0x8c5a2b,0,1.2,d/2,g);
+  const doorCollider={minX:hs.x-1.2,maxX:hs.x+1.2,minZ:hs.z+d/2-.35,maxZ:hs.z+d/2+.35};
+  colliders.push(doorCollider);
+  doors.push({id:idx+1,type:hs.type,x:hs.x,z:hs.z+d/2,unlocked:false,mesh:doorMesh,collider:doorCollider});
+
+  for(let k=0;k<2;k++){
+    const [id,name,icon,value,weight]=lootCatalog[(idx+k)%lootCatalog.length];
+    const pm=box(.85,.55,.55,0xd4a437,hs.x+(k===0?-2.5:2.4),.45,hs.z-2.6);
+    props.push({id:`${id}_${idx}_${k}`,houseIndex:idx,name,icon,value,weight,mesh:pm,stolen:false});
   }
-  addProp('tv','Flatscreen TV','📺',450,3.5,2.5,1.32,-3.2,p=>box(1.4,.8,.14,0x1a2026,0,0,0,p));
-  addProp('laptop','Laptop','💻',300,1.8,-2.4,.68,-1.0,p=>{box(.52,.04,.36,0x333c44,0,0,0,p);const s=box(.52,.32,.03,0x222930,0,.17,-.17,p);s.rotation.x=-.2;});
-  addProp('watch','Gold Watch','⌚',180,0.4,2.8,1.1,-2.9,p=>box(.2,.1,.2,0xd9b552,0,0,0,p));
-  addProp('box1','Tool Case','🧰',220,2.8,0,.4,1.6,p=>box(.75,.45,.5,0x8f6224,0,0,0,p));
-  addProp('speaker','Speaker','🔊',160,2.2,-3.5,.55,1.8,p=>box(.42,.85,.4,0x24282c,0,0,0,p));
-  addProp('vase','Ceramic Vase','🏺',120,1.4,1.2,.45,2.5,p=>box(.32,.55,.32,0xc7b9a5,0,0,0,p));
-}
-buildRobbableHouse(-22,16);
 
-// First-person right hand
-const handRig=new THREE.Group();handRig.position.set(0.36,-0.32,-0.58);camera.add(handRig);
+  const gm=new THREE.Group();gm.position.set(hs.x,0,hs.z+1.2);scene.add(gm);
+  box(.7,1.65,.5,0x2b3642,0,.85,0,gm);
+  box(.42,.42,.42,0xd1a07e,0,1.9,0,gm);
+  guards.push({homeX:hs.x,homeZ:hs.z,dir:1,mesh:gm,knockedOut:false,koTimer:0});
+});
+
+const handRig=new THREE.Group();handRig.position.set(.36,-.32,-.58);camera.add(handRig);
 box(.15,.15,.32,0x24303b,0,0,.15,handRig);
 box(.13,.09,.15,0xd19c78,0,0,-.04,handRig);
+const gunMesh=box(.07,.11,.26,0x1a1e22,0,.06,-.18,handRig);gunMesh.visible=false;
 let actionAnim=0;
 
-// Drivable Car
-const car=new THREE.Group();car.position.set(-4,0,22);scene.add(car);
-box(2.0,.68,3.9,0x2c4e66,0,.64,0,car);
-box(1.6,.74,1.85,0x1e2c38,0,1.3,-.15,car);
-box(1.55,.45,.08,0x334b5c,0,1.3,.78,car); // windshield
-box(1.55,.42,.08,0x334b5c,0,1.3,-1.08,car); // rear window
-for(const x of [-1,1])for(const z of [-1.25,1.25]){
-  const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),mat(0x1b1e21));
-  w.rotation.z=Math.PI/2;w.position.set(x,.38,z);car.add(w);
+const car=new THREE.Group();car.position.set(-4,0,28);scene.add(car);
+box(2.05,.62,4.1,0x2c4e66,0,.62,0,car);
+box(1.66,.68,1.95,0x1c2933,0,1.25,-.2,car);
+box(1.58,.42,.08,0x375266,0,1.25,.78,car);
+box(1.58,.38,.08,0x2c4252,0,1.25,-1.18,car);
+for(const x of [-1.02,1.02])for(const z of [-1.32,1.32]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.24,12),mat(0x181a1d));
+  w.rotation.z=Math.PI/2;w.position.set(x,.39,z);car.add(w);
 }
-const trunkVisuals=new THREE.Group();trunkVisuals.position.set(0,0.42,2.15);car.add(trunkVisuals);
-const carState={speed:0,yaw:0};
+const trunkPivot=new THREE.Group();trunkPivot.position.set(0,.88,-1.25);car.add(trunkPivot);
+box(1.78,.12,1.05,0x244157,0,0,-.52,trunkPivot);
+const trunkVisuals=new THREE.Group();trunkVisuals.position.set(0,.55,-1.75);car.add(trunkVisuals);
+const carState={speed:0,yaw:0,trunkOpen:0};
 
-// Player & limits
-const player={x:0,z:26,yaw:0,pitch:0,eye:1.65,vy:0,onGround:true};
-let sneaking=false,inCar=false;
+const player={x:0,z:32,yaw:0,pitch:0,eye:1.65,vy:0,onGround:true};
+let sneaking=false,inCar=false,busted=false;
+let cash=200,alertLevel=0,lockpicks=1,hackers=1,hasGun=false,ammo=0;
 const BAG_MAX=5,TRUNK_MAX=13;
-const bagItems=[];   // array of {id,name,icon,value,weight}
-const trunkItems=[]; // array of {id,name,icon,value,weight}
+const bagItems=[],trunkItems=[];
 let selectedSlot=0;
 
-// Cached 5-slot hotbar
-const hotbarRoot=document.querySelector('#hotbar');
-const slotEls=[];
+const hotbarRoot=document.querySelector('#hotbar'),slotEls=[];
 for(let i=0;i<BAG_MAX;i++){
   const el=document.createElement('div');el.className='slot';
-  const iconEl=document.createElement('span');
-  const qtyEl=document.createElement('span');qtyEl.className='qty';
-  el.append(iconEl,qtyEl);
-  el.onclick=()=>{selectedSlot=i;syncUI();};
-  hotbarRoot.appendChild(el);
-  slotEls.push({el,iconEl,qtyEl});
+  const ic=document.createElement('span'),qty=document.createElement('span');qty.className='qty';
+  el.append(ic,qty);el.onclick=()=>{selectedSlot=i;syncUI();};
+  hotbarRoot.appendChild(el);slotEls.push({el,ic,qty});
 }
-
 function getBagWeight(){return bagItems.reduce((a,b)=>a+b.weight,0);}
-
 function syncTrunkVisuals(){
   trunkVisuals.clear();
-  const show=Math.min(trunkItems.length,6);
-  for(let i=0;i<show;i++){
-    const col=i%3-1,row=Math.floor(i/3);
-    box(.34,.24,.3,0xc9a34c,col*.4,row*.26,0,trunkVisuals);
-  }
+  const n=Math.min(trunkItems.length,6);
+  for(let i=0;i<n;i++)box(.34,.22,.28,0xc9a34c,(i%3-1)*.42,Math.floor(i/3)*.24,0,trunkVisuals);
 }
-
 function syncUI(){
   for(let i=0;i<BAG_MAX;i++){
-    const item=bagItems[i];
-    const s=slotEls[i];
-    const cls=i===selectedSlot?'slot active':'slot';
-    if(s.el.className!==cls)s.el.className=cls;
-    const ic=item?item.icon:'';
-    if(s.iconEl.textContent!==ic)s.iconEl.textContent=ic;
-    const wt=item?`${item.weight}kg`:'';
-    if(s.qtyEl.textContent!==wt)s.qtyEl.textContent=wt;
+    const it=bagItems[i],s=slotEls[i];
+    s.el.className=i===selectedSlot?'slot active':'slot';
+    s.ic.textContent=it?it.icon:'';s.qty.textContent=it?`${it.weight}kg`:'';
   }
-  const totalVal=[...bagItems,...trunkItems].reduce((a,b)=>a+b.value,0);
-  const mode=inCar?'DRIVING':'ON FOOT';
-  document.querySelector('#stats').textContent=`${mode} · BAG ${bagItems.length}/${BAG_MAX} (${getBagWeight().toFixed(1)}kg) · TRUNK ${trunkItems.length}/${TRUNK_MAX} · $${totalVal}`;
-
+  const val=[...bagItems,...trunkItems].reduce((a,b)=>a+b.value,0);
+  document.querySelector('#stats').textContent=`${inCar?'DRIVING':'ON FOOT'} · CASH $${cash} · BAG ${bagItems.length}/${BAG_MAX} (${getBagWeight().toFixed(1)}kg) · TRUNK ${trunkItems.length}/${TRUNK_MAX} · LOOT $${val}`;
+  document.querySelector('#alertBar').textContent=`ALERT: ${alertLevel>=70?'POLICE HUNTING':alertLevel>20?'SUSPICIOUS':'CLEAR'} (${Math.round(alertLevel)}%) · PICK:${lockpicks} HACK:${hackers} AMMO:${ammo}`;
+  document.querySelector('#shopCash').textContent=`Cash: $${cash}`;
+  gunMesh.visible=hasGun&&!inCar;
   const tbody=document.querySelector('#stolenTableBody');
   const all=[...bagItems.map(x=>({...x,where:'Bag'})),...trunkItems.map(x=>({...x,where:'Trunk'}))];
-  if(!all.length){tbody.innerHTML='<tr><td colspan="4" style="color:#9fb2bf;text-align:center">Nothing stolen yet.</td></tr>';}
-  else{tbody.innerHTML=all.map(x=>`<tr><td>${x.icon} ${x.name}</td><td class="num">${x.where}</td><td class="num">${x.weight}kg</td><td class="num">$${x.value}</td></tr>`).join('');}
-  document.querySelector('#stolenTotal').textContent='$'+totalVal;
+  tbody.innerHTML=all.length?all.map(x=>`<tr><td>${x.icon} ${x.name}</td><td class="num">${x.where}</td><td class="num">${x.weight}kg</td><td class="num">$${x.value}</td></tr>`).join(''):'<tr><td colspan="4" style="color:#9fb2bf;text-align:center">Nothing stolen yet.</td></tr>';
+  document.querySelector('#stolenTotal').textContent='$'+val;
   syncTrunkVisuals();
 }
 syncUI();
 
+// Lightweight canvas minimap renderer
+const mapCanvas=document.querySelector('#minimap');
+const mapCtx=mapCanvas.getContext('2d');
+const MAP_SCALE=164/440;
+function toMap(wx,wz){return [(wx+220)*MAP_SCALE,(wz+220)*MAP_SCALE];}
+
+function drawMinimap(){
+  const ctx=mapCtx,w=mapCanvas.width,h=mapCanvas.height;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#243026';ctx.fillRect(0,0,w,h);
+
+  // Forest dots
+  ctx.fillStyle='#3d6847';
+  for(const [fx,fz] of forestDots){
+    const [mx,mz]=toMap(fx,fz);
+    ctx.fillRect(mx-1.5,mz-1.5,3,3);
+  }
+
+  // Rough dirt/gravel loop
+  ctx.strokeStyle='#7a6754';ctx.lineWidth=3;
+  const [dl,dt]=toMap(-115,-130),[dr,db]=toMap(115,130);
+  ctx.strokeRect(dl,dt,dr-dl,db-dt);
+
+  // Main black cement avenues
+  ctx.fillStyle='#191c20';
+  const [rx,rz]=toMap(0,0);
+  ctx.fillRect(rx-3,0,6,h);
+  ctx.fillRect(0,rz-3,w,6);
+
+  // 5 robbable houses
+  houseSpots.forEach((hs,idx)=>{
+    const remaining=props.some(p=>p.houseIndex===idx&&!p.stolen);
+    const [hx,hz]=toMap(hs.x,hs.z);
+    ctx.fillStyle=remaining?'#ffca3a':'#6e7780';
+    ctx.fillRect(hx-4,hz-4,8,8);
+  });
+
+  // Pawn shop
+  const [sx,sz]=toMap(shopPos.x,shopPos.z);
+  ctx.fillStyle='#45e2ff';
+  ctx.fillRect(sx-4,sz-4,8,8);
+
+  // Car
+  const [cx,cz]=toMap(car.position.x,car.position.z);
+  ctx.fillStyle='#2b9eb3';
+  ctx.beginPath();ctx.arc(cx,cz,4,0,Math.PI*2);ctx.fill();
+
+  // Player + heading cone
+  const [px,pz]=toMap(player.x,player.z);
+  const heading=inCar?carState.yaw:player.yaw;
+  ctx.save();ctx.translate(px,pz);ctx.rotate(-heading);
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,4);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+
 let lastHint='';function say(t){if(t!==lastHint){lastHint=t;document.querySelector('#hint').textContent=t;}}
-function nearCar(){return Math.hypot(player.x-car.position.x,player.z-car.position.z)<4.5;}
-function nearTrunk(){const a=car.localToWorld(new THREE.Vector3(0,0.2,2.15));return Math.hypot(player.x-a.x,player.z-a.z)<3.2;}
+function nearShop(){return Math.hypot(player.x-shopPos.x,player.z-(shopPos.z+3.3))<4.3;}
+function nearCar(){return Math.hypot(player.x-car.position.x,player.z-car.position.z)<4.6;}
+function nearTrunk(){const a=car.localToWorld(new THREE.Vector3(0,.2,-2.15));return Math.hypot(player.x-a.x,player.z-a.z)<3.4;}
+function findNearestDoor(){return doors.find(d=>!d.unlocked&&Math.hypot(player.x-d.x,player.z-d.z)<3.5)||null;}
+function findNearestProp(){return inCar?null:(props.find(p=>!p.stolen&&Math.hypot(player.x-p.mesh.position.x,player.z-p.mesh.position.z)<3.3)||null);}
 
-function findNearestProp(){
-  if(inCar)return null;
-  let best=null,bestD=3.2;
-  for(const p of interiorProps){if(p.stolen)continue;const d=Math.hypot(player.x-p.mesh.position.x,player.z-p.mesh.position.z);if(d<bestD){bestD=d;best=p;}}
-  return best;
+function sellAllLoot(){
+  const total=[...bagItems,...trunkItems].reduce((a,b)=>a+b.value,0);
+  if(!total){say('No stolen loot to sell.');return;}
+  cash+=total;bagItems.length=0;trunkItems.length=0;alertLevel=Math.max(0,alertLevel-35);
+  syncUI();say(`Sold all loot at Pawn Shop for +$${total}!`);
 }
-
 function dropToTrunk(){
-  if(!bagItems.length){say('Bag is empty.');return;}
-  if(trunkItems.length>=TRUNK_MAX){say(`Car trunk is full (${TRUNK_MAX}/${TRUNK_MAX})!`);return;}
-  const idx=Math.min(selectedSlot,bagItems.length-1);
-  const [item]=bagItems.splice(idx,1);
-  trunkItems.push(item);
-  selectedSlot=Math.max(0,Math.min(selectedSlot,bagItems.length-1));
-  syncUI();say(`Stashed ${item.name} in trunk (${trunkItems.length}/${TRUNK_MAX}).`);
+  if(!bagItems.length||trunkItems.length>=TRUNK_MAX)return;
+  const [it]=bagItems.splice(Math.min(selectedSlot,bagItems.length-1),1);
+  trunkItems.push(it);selectedSlot=Math.max(0,Math.min(selectedSlot,bagItems.length-1));
+  syncUI();say(`Stashed ${it.name} in open trunk.`);
 }
-
 function grabFromTrunk(){
-  if(!trunkItems.length){say('Car trunk is empty.');return;}
-  if(bagItems.length>=BAG_MAX){say(`Bag is full (${BAG_MAX}/${BAG_MAX})!`);return;}
-  const item=trunkItems.pop();
-  bagItems.push(item);
-  syncUI();say(`Grabbed ${item.name} from trunk.`);
+  if(!trunkItems.length||bagItems.length>=BAG_MAX)return;
+  bagItems.push(trunkItems.pop());syncUI();say('Grabbed loot from trunk.');
 }
 
+let activeDoor=null,needlePos=0,needleDir=1,hackSeq=[],hackIdx=0;
+const breachModal=document.querySelector('#breachModal');
+function openBreach(door){
+  if(door.type==='lock'&&lockpicks<=0){say('Need a Lockpick! Buy one in TOOLS (B).');return;}
+  if(door.type==='hack'&&hackers<=0){say('Need a Hacker! Buy one in TOOLS (B).');return;}
+  activeDoor=door;breachModal.classList.add('open');
+  document.querySelector('#breachTitle').textContent=door.type==='hack'?'SECURITY HACK':'LOCKPICK BREACH';
+  document.querySelector('#breachDesc').textContent=door.type==='hack'?'Enter the 4-digit bypass sequence.':'Press STOP when the needle is inside the green zone.';
+  document.querySelector('#lockGameBox').style.display=door.type==='lock'?'block':'none';
+  document.querySelector('#hackGameBox').style.display=door.type==='hack'?'block':'none';
+  if(door.type==='hack'){hackSeq=[1,2,3,4].sort(()=>Math.random()-.5).slice(0,4);hackIdx=0;document.querySelector('#hackTarget').textContent='Code: '+hackSeq.join(' - ');}
+  needlePos=0;needleDir=1;
+}
+function finishBreach(ok){
+  if(ok&&activeDoor){
+    if(activeDoor.type==='lock')lockpicks--;else hackers--;
+    activeDoor.unlocked=true;activeDoor.mesh.visible=false;activeDoor.collider.minX=activeDoor.collider.maxX=0;activeDoor.collider.minZ=activeDoor.collider.maxZ=0;
+    alertLevel=Math.min(100,alertLevel+18);syncUI();say('Door breached!');
+  }else if(activeDoor){
+    if(activeDoor.type==='lock')lockpicks=Math.max(0,lockpicks-1);else hackers=Math.max(0,hackers-1);
+    alertLevel=Math.min(100,alertLevel+28);syncUI();say('Breach failed — alarm triggered!');
+  }
+  activeDoor=null;breachModal.classList.remove('open');
+}
+document.querySelector('#closeBreach').onclick=()=>finishBreach(false);
+document.querySelector('#lockHitBtn').onclick=()=>finishBreach(needlePos>=40&&needlePos<=60);
+document.querySelectorAll('.code-btn').forEach(btn=>btn.onclick=()=>{if(Number(btn.dataset.c)===hackSeq[hackIdx]){hackIdx++;if(hackIdx>=hackSeq.length)finishBreach(true);}else finishBreach(false);});
+
+function shootGun(){
+  if(inCar||busted)return;
+  if(!hasGun||ammo<=0){say('No pistol/ammo! Buy in TOOLS (B).');return;}
+  ammo--;actionAnim=1;alertLevel=Math.min(100,alertLevel+35);
+  for(const g of guards){
+    if(!g.knockedOut&&Math.hypot(player.x-g.mesh.position.x,player.z-g.mesh.position.z)<14){
+      g.knockedOut=true;g.koTimer=18;g.mesh.rotation.z=Math.PI/2;say('Guard knocked out!');break;
+    }
+  }
+  syncUI();
+}
 function toggleDrive(){
   if(inCar){
-    inCar=false;
-    const exit=car.localToWorld(new THREE.Vector3(-2.1,0,0));
-    player.x=exit.x;player.z=exit.z;
-    handRig.visible=true;
-    document.querySelector('#cross').style.display='block';
-    document.querySelector('#driveBtn').textContent='DRIVE (F)';
-    syncUI();say('Exited car.');
+    inCar=false;const ex=car.localToWorld(new THREE.Vector3(-2.2,0,0));player.x=ex.x;player.z=ex.z;
+    document.querySelector('#cross').style.display='block';document.querySelector('#driveBtn').textContent='DRIVE (F)';syncUI();
   }else if(nearCar()){
-    inCar=true;carState.speed=0;
-    handRig.visible=false;
-    document.querySelector('#cross').style.display='none';
-    document.querySelector('#driveBtn').textContent='EXIT (F)';
-    syncUI();say('Driving — WASD / Joystick to drive, F to exit.');
-  }else{
-    say('Walk closer to the car to drive.');
+    inCar=true;carState.speed=0;document.querySelector('#cross').style.display='none';document.querySelector('#driveBtn').textContent='EXIT (F)';syncUI();
   }
 }
-
 function doInteract(){
-  if(inCar)return;
+  if(inCar||busted)return;
   actionAnim=1;
+  if(nearShop()){sellAllLoot();return;}
+  const d=findNearestDoor();if(d){openBreach(d);return;}
   const p=findNearestProp();
   if(p){
-    if(bagItems.length>=BAG_MAX){say(`Bag full (${BAG_MAX}/${BAG_MAX})! Drop loot in car trunk.`);return;}
-    p.stolen=true;p.mesh.visible=false;
-    bagItems.push({id:p.id,name:p.name,icon:p.icon,value:p.value,weight:p.weight});
-    syncUI();say(`Stole ${p.name} (${p.weight}kg, $${p.value}).`);return;
+    if(bagItems.length>=BAG_MAX){say('Bag full (5/5)! Stash in open car trunk.');return;}
+    p.stolen=true;p.mesh.visible=false;bagItems.push({id:p.id,name:p.name,icon:p.icon,value:p.value,weight:p.weight});
+    alertLevel=Math.min(100,alertLevel+14);syncUI();say(`Stole ${p.name} ($${p.value}).`);return;
   }
-  if(nearTrunk()){if(bagItems.length)dropToTrunk();else grabFromTrunk();return;}
-  say('Nothing in reach.');
+  if(nearTrunk()){if(bagItems.length)dropToTrunk();else grabFromTrunk();}
 }
 
-// UI Bindings
-const invModal=document.querySelector('#invModal');
-function toggleInv(force){const open=typeof force==='boolean'?force:!invModal.classList.contains('open');invModal.classList.toggle('open',open);invModal.setAttribute('aria-hidden',String(!open));if(open&&document.pointerLockElement)document.exitPointerLock();}
-document.querySelector('#invBtn').onclick=()=>toggleInv();
-document.querySelector('#closeInv').onclick=()=>toggleInv(false);
-document.querySelector('#driveBtn').onclick=toggleDrive;
-document.querySelector('#action').onclick=doInteract;
-document.querySelector('#trunkGrab').onclick=grabFromTrunk;
-document.querySelector('#trunkDrop').onclick=dropToTrunk;
-document.querySelector('#modalDropTrunk').onclick=dropToTrunk;
-document.querySelector('#modalGrabTrunk').onclick=grabFromTrunk;
+function triggerBusted(reason){
+  busted=true;if(document.pointerLockElement)document.exitPointerLock();
+  document.querySelector('#bustedReason').textContent=reason;document.querySelector('#bustedScreen').classList.add('open');
+}
+document.querySelector('#payBailBtn').onclick=()=>{cash=Math.max(0,cash-150);bagItems.length=0;alertLevel=0;busted=false;document.querySelector('#bustedScreen').classList.remove('open');syncUI();};
+document.querySelector('#respawnBtn').onclick=()=>{bagItems.length=0;alertLevel=0;busted=false;player.x=0;player.z=32;inCar=false;document.querySelector('#bustedScreen').classList.remove('open');syncUI();};
+
+const invModal=document.querySelector('#invModal'),shopModal=document.querySelector('#shopModal');
+function toggleModal(el,force){const open=typeof force==='boolean'?force:!el.classList.contains('open');el.classList.toggle('open',open);if(open&&document.pointerLockElement)document.exitPointerLock();}
+document.querySelector('#invBtn').onclick=()=>toggleModal(invModal);document.querySelector('#closeInv').onclick=()=>toggleModal(invModal,false);
+document.querySelector('#shopBtn').onclick=()=>toggleModal(shopModal);document.querySelector('#closeShop').onclick=()=>toggleModal(shopModal,false);
+document.querySelector('#buyPick').onclick=()=>{if(cash>=60){cash-=60;lockpicks++;syncUI();}};
+document.querySelector('#buyHack').onclick=()=>{if(cash>=110){cash-=110;hackers++;syncUI();}};
+document.querySelector('#buyGun').onclick=()=>{if(cash>=180){cash-=180;hasGun=true;ammo+=6;syncUI();}};
+document.querySelector('#buyAmmo').onclick=()=>{if(cash>=50){cash-=50;ammo+=6;syncUI();}};
+document.querySelector('#modalDropTrunk').onclick=dropToTrunk;document.querySelector('#modalGrabTrunk').onclick=grabFromTrunk;document.querySelector('#modalSellAll').onclick=sellAllLoot;
+document.querySelector('#trunkDrop').onclick=dropToTrunk;document.querySelector('#trunkGrab').onclick=grabFromTrunk;
+document.querySelector('#driveBtn').onclick=toggleDrive;document.querySelector('#action').onclick=doInteract;document.querySelector('#shootBtn').onclick=shootGun;
 document.querySelector('#sneak').onclick=()=>{sneaking=!sneaking;document.querySelector('#sneak').textContent='SNEAK: '+(sneaking?'ON':'OFF');};
 document.querySelector('#jump').onclick=()=>{if(!inCar&&player.onGround){player.vy=5.8;player.onGround=false;}};
 
-renderer.domElement.addEventListener('click',()=>{if(!inCar&&!invModal.classList.contains('open')&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock();});
-document.addEventListener('mousemove',e=>{if(inCar||document.pointerLockElement!==renderer.domElement||invModal.classList.contains('open'))return;player.yaw-=e.movementX*.0028;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*.0025,-1.05,1.05);});
+renderer.domElement.addEventListener('click',()=>{if(!inCar&&!busted&&!invModal.classList.contains('open')&&!shopModal.classList.contains('open')&&!breachModal.classList.contains('open')&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock();});
+document.addEventListener('mousemove',e=>{if(inCar||busted||document.pointerLockElement!==renderer.domElement)return;player.yaw-=e.movementX*.0028;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*.0025,-1.05,1.05);});
 
 const keys={};
-onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='i'||k==='tab'){e.preventDefault();toggleInv();}if(k==='f')toggleDrive();if(k==='e')doInteract();if(k===' '&&!inCar&&player.onGround){player.vy=5.8;player.onGround=false;}if(k>='1'&&k<='5'){selectedSlot=Number(k)-1;syncUI();}};
+onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=true;if(k==='i'||k==='tab'){e.preventDefault();toggleModal(invModal);}if(k==='b'){e.preventDefault();toggleModal(shopModal);}if(k==='f')toggleDrive();if(k==='e')doInteract();if(k==='g')shootGun();if(k===' '&&!inCar&&player.onGround){player.vy=5.8;player.onGround=false;}if(k>='1'&&k<='5'){selectedSlot=Number(k)-1;syncUI();}};
 onkeyup=e=>keys[e.key.toLowerCase()]=false;
 
 let joyX=0,joyY=0;const joy=document.querySelector('#joy'),nub=document.querySelector('#nub');
@@ -380,55 +523,72 @@ look.onpointerdown=e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.s
 look.onpointermove=e=>{if(inCar||lookId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.005;player.pitch=THREE.MathUtils.clamp(player.pitch-dy*.004,-1.05,1.05)};
 look.onpointerup=look.onpointercancel=()=>lookId=null;
 
-function collides(nx,nz,r=0.45){for(const c of colliders)if(nx+r>c.minX&&nx-r<c.maxX&&nz+r>c.minZ&&nz-r<c.maxZ)return true;return false;}
+function collides(nx,nz,r=0.45){for(const c of colliders)if(c.maxX>c.minX&&nx+r>c.minX&&nx-r<c.maxX&&nz+r>c.minZ&&nz-r<c.maxZ)return true;return false;}
 
-const clock=new THREE.Clock();let elapsed=0;
+const clock=new THREE.Clock();let elapsed=0,mapAccum=0;
 function animate(){
   requestAnimationFrame(animate);
-  const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+  const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;mapAccum+=dt;
+
+  if(breachModal.classList.contains('open')&&activeDoor?.type==='lock'){
+    needlePos+=needleDir*95*dt;if(needlePos>=96){needlePos=96;needleDir=-1;}if(needlePos<=0){needlePos=0;needleDir=1;}
+    document.querySelector('#lockNeedle').style.left=needlePos+'%';
+  }
+
+  const paused=busted||invModal.classList.contains('open')||shopModal.classList.contains('open')||breachModal.classList.contains('open');
   const sx=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
   const sy=joyY+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
 
-  if(!invModal.classList.contains('open')){
+  if(!paused){
     if(inCar){
-      // Drivable car with third-person chase camera
       const throttle=-sy;
-      if(Math.abs(throttle)>0.05)carState.speed+=throttle*12*dt;
-      else carState.speed*=Math.pow(0.18,dt);
-      carState.speed=THREE.MathUtils.clamp(carState.speed,-7,15);
-      if(Math.abs(carState.speed)>0.2){
-        carState.yaw-=sx*1.85*dt*(carState.speed>0?1:-1);
-      }
-      const nx=THREE.MathUtils.clamp(car.position.x-Math.sin(carState.yaw)*carState.speed*dt,-82,82);
-      const nz=THREE.MathUtils.clamp(car.position.z-Math.cos(carState.yaw)*carState.speed*dt,-82,82);
-      if(!collides(nx,car.position.z,1.15))car.position.x=nx;else carState.speed*=0.2;
-      if(!collides(car.position.x,nz,1.15))car.position.z=nz;else carState.speed*=0.2;
-      car.rotation.y=carState.yaw;
-      player.x=car.position.x;player.z=car.position.z;
+      if(Math.abs(throttle)>.05)carState.speed+=throttle*6.5*dt;
+      else carState.speed*=Math.pow(.12,dt);
+      carState.speed=THREE.MathUtils.clamp(carState.speed,-4.5,10.5);
+      const speedFactor=Math.min(1,Math.abs(carState.speed)/3.2);
+      if(Math.abs(carState.speed)>.15)carState.yaw-=sx*1.35*speedFactor*dt*(carState.speed>=0?1:-1);
+      const nx=THREE.MathUtils.clamp(car.position.x-Math.sin(carState.yaw)*carState.speed*dt,-MAP_LIMIT,MAP_LIMIT);
+      const nz=THREE.MathUtils.clamp(car.position.z-Math.cos(carState.yaw)*carState.speed*dt,-MAP_LIMIT,MAP_LIMIT);
+      if(!collides(nx,car.position.z,1.15))car.position.x=nx;else carState.speed*=.15;
+      if(!collides(car.position.x,nz,1.15))car.position.z=nz;else carState.speed*=.15;
+      car.rotation.y=carState.yaw;player.x=car.position.x;player.z=car.position.z;
 
-      const camBack=new THREE.Vector3(0,4.2,8.5).applyAxisAngle(new THREE.Vector3(0,1,0),carState.yaw);
-      camera.position.lerp(car.position.clone().add(camBack),0.12);
-      camera.lookAt(car.position.x,car.position.y+1.0,car.position.z);
+      const cornerOffset=-sx*0.45*speedFactor;
+      const desiredCam=car.localToWorld(new THREE.Vector3(cornerOffset,2.25,4.9));
+      camera.position.lerp(desiredCam,Math.min(1,dt*8.5));
+      camera.lookAt(car.localToWorld(new THREE.Vector3(cornerOffset*0.6,1.15,-2.2)));
     }else{
-      // Weight slows walking speed (up to ~42% slower when heavy)
       const weightRatio=Math.min(1,getBagWeight()/12);
-      const baseSpeed=sneaking?2.1:4.4;
-      const speed=baseSpeed*(1-weightRatio*0.42);
-      const len=Math.hypot(sx,sy)||1;
-      const mx=Math.hypot(sx,sy)>1?sx/len:sx,my=Math.hypot(sx,sy)>1?sy/len:sy;
+      const speed=(sneaking?2.1:4.4)*(1-weightRatio*.42);
+      const len=Math.hypot(sx,sy)||1,mx=Math.hypot(sx,sy)>1?sx/len:sx,my=Math.hypot(sx,sy)>1?sy/len:sy;
       const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
-      const nx=THREE.MathUtils.clamp(player.x+(fx*(-my)+rx*mx)*speed*dt,-82,82);
-      const nz=THREE.MathUtils.clamp(player.z+(fz*(-my)+rz*mx)*speed*dt,-82,82);
-      if(!collides(nx,player.z))player.x=nx;
-      if(!collides(player.x,nz))player.z=nz;
+      const nx=THREE.MathUtils.clamp(player.x+(fx*(-my)+rx*mx)*speed*dt,-MAP_LIMIT,MAP_LIMIT);
+      const nz=THREE.MathUtils.clamp(player.z+(fz*(-my)+rz*mx)*speed*dt,-MAP_LIMIT,MAP_LIMIT);
+      if(!collides(nx,player.z))player.x=nx;if(!collides(player.x,nz))player.z=nz;
       player.vy-=15*dt;player.eye+=player.vy*dt;if(player.eye<1.65){player.eye=1.65;player.vy=0;player.onGround=true;}
-      camera.position.set(player.x,player.eye+(sneaking?-.42:0),player.z);
-      camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);
+      camera.position.set(player.x,player.eye+(sneaking?-.42:0),player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);
     }
   }
 
+  const wantTrunk=nearTrunk()||trunkItems.length>0?1:0;
+  carState.trunkOpen+=(wantTrunk-carState.trunkOpen)*Math.min(1,dt*6);
+  trunkPivot.rotation.x=-carState.trunkOpen*1.05;
+
+  for(const g of guards){
+    if(g.knockedOut){g.koTimer-=dt;if(g.koTimer<=0){g.knockedOut=false;g.mesh.rotation.z=0;}continue;}
+    g.mesh.position.x+=g.dir*1.4*dt;
+    if(Math.abs(g.mesh.position.x-g.homeX)>3.1)g.dir*=-1;
+    const dist=Math.hypot(player.x-g.mesh.position.x,player.z-g.mesh.position.z);
+    if(!inCar&&dist<(sneaking?3.5:7.2)){
+      alertLevel=Math.min(100,alertLevel+24*dt);
+      if(dist<1.8&&alertLevel>=65)triggerBusted('A house guard tackled and handed you to police.');
+    }
+  }
+  if(alertLevel>=100&&!busted)triggerBusted('Police alert reached 100% — units arrested you.');
+  alertLevel=Math.max(0,alertLevel-1.5*dt);
+
   if(!inCar){
-    const moving=Math.hypot(sx,sy)>0.08;
+    const moving=Math.hypot(sx,sy)>.08;
     if(actionAnim>0){actionAnim=Math.max(0,actionAnim-dt*3.2);const s=Math.sin(actionAnim*Math.PI);handRig.position.set(.36-s*.14,-.32+s*.07,-.58-s*.22);handRig.rotation.set(-s*.5,-s*.3,0);}
     else{const bob=moving?Math.sin(elapsed*(sneaking?6:9.5))*.016:Math.sin(elapsed*2)*.004;handRig.position.set(.36,-.32+bob,-.58);handRig.rotation.set(0,0,0);}
   }
@@ -436,13 +596,17 @@ function animate(){
   const atTrunk=!inCar&&nearTrunk();
   document.querySelector('#trunkGrab').disabled=!(atTrunk&&trunkItems.length>0&&bagItems.length<BAG_MAX);
   document.querySelector('#trunkDrop').disabled=!(atTrunk&&bagItems.length>0&&trunkItems.length<TRUNK_MAX);
-  const p=findNearestProp();
-  if(p)say(`E / INTERACT: Steal ${p.name} (${p.weight}kg, $${p.value})`);
-  else if(atTrunk)say(`At trunk (${trunkItems.length}/${TRUNK_MAX}): Use TRUNK DROP / GRAB.`);
-  else if(!inCar&&nearCar())say('Press F / DRIVE to enter the car.');
+  const d=findNearestDoor(),p=findNearestProp();
+  if(nearShop())say('Press E to SELL ALL stolen loot at the Pawn Shop.');
+  else if(d)say(`Press E to ${d.type==='hack'?'HACK':'LOCKPICK'} this house door.`);
+  else if(p)say(`Press E to steal ${p.name} (${p.weight}kg, $${p.value}).`);
+  else if(atTrunk)say(`Open trunk (${trunkItems.length}/${TRUNK_MAX}): TRUNK DROP / GRAB.`);
+  else if(!inCar&&nearCar())say('Press F to drive.');
 
+  if(mapAccum>=0.066){mapAccum=0;drawMinimap();}
   renderer.render(scene,camera);
 }
+drawMinimap();
 animate();
 onresize=()=>{camera.aspect=Math.max(1,innerWidth)/Math.max(1,innerHeight);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));};
 </script>

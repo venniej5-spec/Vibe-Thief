@@ -230,4 +230,62 @@ let joyX=0,joyY=0;const joy=document.querySelector('#joy'),nub=document.querySel
 function setJoy(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const l=Math.hypot(x,y)||1;if(l>42){x=x/l*42;y=y/l*42;}joyX=x/42;joyY=y/42;nub.style.transform=`translate(${x}px,${y}px)`;}
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);setJoy(e)};joy.onpointermove=e=>{if(e.buttons)setJoy(e)};function resetJoy(){joyX=joyY=0;nub.style.transform='translate(0,0)'}joy.onpointerup=resetJoy;joy.onpointercancel=resetJoy;
 let lookId=null,lastX=0,lastY=0;const look=document.querySelector('#look');
-look.onpointerdown=e
+look.onpointerdown=e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)};
+look.onpointermove=e=>{if(lookId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.005;player.pitch=THREE.MathUtils.clamp(player.pitch-dy*.004,-1.05,1.05)};
+look.onpointerup=look.onpointercancel=()=>lookId=null;
+function say(t){document.querySelector('#hint').textContent=t;}
+document.querySelector('#sneak').onclick=()=>{sneaking=!sneaking;document.querySelector('#sneak').textContent='SNEAK: '+(sneaking?'ON':'OFF');say(sneaking?'You are moving quietly.':'You are walking normally.')};
+document.querySelector('#jump').onclick=()=>{if(player.onGround){player.vy=6;player.onGround=false}};
+
+function doInteract(){
+  triggerHandAction();
+  if(nearLoot&&!lootTaken){
+    const added=addItem({id:'gold_chest',name:'Gilded Loot Chest',icon:'🧰',value:250,qty:1});
+    if(!added){say('Inventory full! Open BAG (I) to check slots.');return;}
+    lootTaken=true;cash+=250;loot.visible=false;
+    say('Stole Gilded Loot Chest! Added to inventory & table (+$250).');
+    document.querySelector('#stats').textContent='1ST PERSON · CASH $'+cash;
+  }else if(Math.hypot(player.x-car.position.x,player.z-car.position.z)<4){
+    say('Checked car door — locked for now. Vehicle driving comes next.');
+  }else{
+    say('Nothing nearby to pick up.');
+  }
+}
+document.querySelector('#action').onclick=doInteract;
+
+const clock=new THREE.Clock();let elapsed=0;
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+  let moving=false;
+  if(!invModal.classList.contains('open')){
+    let sx=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),sy=joyY+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+    const len=Math.hypot(sx,sy);if(len>1){sx/=len;sy/=len;}
+    moving=len>0.08;
+    const speed=sneaking?2.1:4.3;
+    const forwardX=-Math.sin(player.yaw),forwardZ=-Math.cos(player.yaw),rightX=Math.cos(player.yaw),rightZ=-Math.sin(player.yaw);
+    player.x+=(forwardX*(-sy)+rightX*sx)*speed*dt;player.z+=(forwardZ*(-sy)+rightZ*sx)*speed*dt;
+    player.vy-=15*dt;player.eye+=player.vy*dt;if(player.eye<1.65){player.eye=1.65;player.vy=0;player.onGround=true;}
+    player.x=THREE.MathUtils.clamp(player.x,-82,82);player.z=THREE.MathUtils.clamp(player.z,-82,82);
+    camera.position.set(player.x,player.eye+(sneaking?-.45:0),player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);
+  }
+  if(actionAnim>0){
+    actionAnim=Math.max(0,actionAnim-dt*3.2);
+    const swing=Math.sin(actionAnim*Math.PI);
+    handRig.position.set(0.36-swing*0.14,-0.32+swing*0.07,-0.58-swing*0.24);
+    handRig.rotation.set(-swing*0.55,-swing*0.35,0);
+  }else{
+    const bob=moving?Math.sin(elapsed*(sneaking?6:10))*0.018:Math.sin(elapsed*2)*0.004;
+    handRig.position.set(0.36,-0.32+bob,-0.58);
+    handRig.rotation.set(0,0,0);
+  }
+
+  loot.rotation.y=elapsed*.6;loot.position.y=.12+Math.sin(elapsed*2)*.12;glow.intensity=1.5+Math.sin(elapsed*4)*.5;
+  nearLoot=!lootTaken&&Math.hypot(player.x-3,player.z-8)<3.2;
+  if(nearLoot)say('Press INTERACT (or E) to pick up the loot!');
+  renderer.render(scene,camera);
+}
+animate();
+onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));};
+</script>
+</body></html>

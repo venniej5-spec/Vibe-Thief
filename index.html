@@ -7,10 +7,10 @@
 <title>VIBE THIEF 3D</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}
-canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}
+canvas{display:block}#hud{position:fixed;inset:0;z-index:20;pointer-events:none}
 #brand{position:absolute;top:14px;left:14px;font-weight:900;font-size:20px;letter-spacing:1px;color:#45e2ff;text-shadow:0 2px 8px #000}
-#topBtns{position:absolute;right:12px;top:12px;display:flex;gap:7px;pointer-events:auto}#topBtns button{min-width:0;padding:10px 12px}
-#settingsPanel{display:none;position:absolute;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,90vw);padding:20px;border:1px solid #45e2ff;border-radius:18px;background:#071522f5;box-shadow:0 12px 50px #000b;pointer-events:auto}#settingsPanel h2{margin:0 0 14px;color:#45e2ff}#settingsPanel label{display:block;font-size:13px;margin:12px 0 6px}#settingsPanel select,#settingsPanel input{width:100%;accent-color:#45e2ff}#settingsPanel select{padding:10px;border-radius:8px;background:#132b3c;color:white;border:1px solid #547080}#settingsPanel .settingRow{display:flex;gap:8px;margin-top:16px}#settingsPanel .settingRow button{flex:1}#settingsPanel p{font-size:11px;color:#b8c9d3;line-height:1.4}
+#topBtns{position:absolute;right:12px;top:12px;display:flex;gap:7px;pointer-events:auto}#topBtns{z-index:30}#topBtns button{min-width:0;padding:10px 12px;pointer-events:auto}
+#settingsPanel{display:none;position:absolute;z-index:100;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,90vw);padding:20px;border:1px solid #45e2ff;border-radius:18px;background:#071522f5;box-shadow:0 12px 50px #000b;pointer-events:auto}#settingsPanel.open{display:block}#settingsPanel h2{margin:0 0 14px;color:#45e2ff}#settingsPanel label{display:block;font-size:13px;margin:12px 0 6px}#settingsPanel select,#settingsPanel input{width:100%;accent-color:#45e2ff}#settingsPanel select{padding:10px;border-radius:8px;background:#132b3c;color:white;border:1px solid #547080}#settingsPanel .settingRow{display:flex;gap:8px;margin-top:16px}#settingsPanel .settingRow button{flex:1}#settingsPanel p{font-size:11px;color:#b8c9d3;line-height:1.4}
 #stats{position:absolute;top:42px;left:15px;font-size:12px;text-shadow:0 2px 5px #000}
 #hint{position:absolute;top:76px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#07121dcc;font-size:12px;white-space:nowrap;text-align:center}
 #cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);opacity:.8}
@@ -20,6 +20,7 @@ canvas{display:block}#hud{position:fixed;inset:0;pointer-events:none}
 button{border:1px solid #65e7ff;background:#102e43eF;color:#fff;border-radius:13px;padding:13px 15px;font-weight:800;font-size:12px;min-width:88px;touch-action:manipulation}
 #look{position:absolute;right:0;top:0;width:58%;height:70%;pointer-events:auto;touch-action:none}
 #footer{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff99;white-space:nowrap}
+body.immersive{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden}body.immersive canvas{width:100%;height:100%}body.immersive #hud{height:100dvh}#settingsPanel{max-height:85dvh;overflow:auto}
 </style>
 </head>
 <body>
@@ -64,14 +65,30 @@ look.onpointermove=e=>{if(controlMode==='desktop'||lookId!==e.pointerId)return;c
 look.onpointerup=look.onpointercancel=()=>lookId=null;
 function say(t){document.querySelector('#hint').textContent=t;}
 const settings=document.querySelector('#settingsPanel');
-document.querySelector('#settingsBtn').onclick=()=>{settings.style.display=settings.style.display==='block'?'none':'block'};
-document.querySelector('#closeSettings').onclick=()=>settings.style.display='none';
+document.querySelector('#settingsBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();settings.classList.toggle('open')});
+settings.addEventListener('click',e=>e.stopPropagation());
+document.querySelector('#closeSettings').addEventListener('click',e=>{e.preventDefault();settings.classList.remove('open')});
 document.querySelector('#sensitivity').oninput=e=>sensitivity=Number(e.target.value)/1000;
 document.querySelector('#controlMode').onchange=e=>{controlMode=e.target.value;applyControls()};
 function applyControls(){const mobile=controlMode==='mobile'||(controlMode==='auto'&&('ontouchstart'in window||navigator.maxTouchPoints>0));joy.style.display=mobile?'block':'none';document.querySelector('#buttons').style.display=mobile?'flex':'none';look.style.pointerEvents=mobile?'auto':'none';document.querySelector('#footer').textContent=mobile?'PHONE: JOYSTICK + DRAG TO LOOK':'COMPUTER: WASD + MOUSE · CLICK GAME TO CAPTURE MOUSE';}
 applyControls();
-function toggleFullscreen(){const el=document.documentElement;if(!document.fullscreenElement){const p=el.requestFullscreen?.()||el.webkitRequestFullscreen?.();p?.catch?.(()=>say('Fullscreen is not available in this browser.'));}else{document.exitFullscreen?.()||document.webkitExitFullscreen?.();}}
-document.querySelector('#fullBtn').onclick=toggleFullscreen;document.querySelector('#settingsFull').onclick=()=>{toggleFullscreen();settings.style.display='none'};
+function toggleFullscreen(){
+ const el=document.documentElement;
+ if(document.fullscreenElement||document.webkitFullscreenElement){
+  (document.exitFullscreen||document.webkitExitFullscreen)?.call(document);
+  document.body.classList.remove('immersive');
+  document.querySelector('#fullBtn').textContent='⛶ FULL';
+  return;
+ }
+ const req=el.requestFullscreen||el.webkitRequestFullscreen;
+ if(req){try{const p=req.call(el);if(p&&p.catch)p.catch(()=>{});}catch(_){}}
+ document.body.classList.add('immersive');
+ document.querySelector('#fullBtn').textContent='✕ EXIT';
+ say('Immersive view enabled. For true full-screen on iPhone, use Share → Add to Home Screen.');
+}
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;document.body.classList.toggle('immersive',on);document.querySelector('#fullBtn').textContent=on?'✕ EXIT':'⛶ FULL';});
+document.addEventListener('webkitfullscreenchange',()=>{const on=!!document.webkitFullscreenElement;document.body.classList.toggle('immersive',on);document.querySelector('#fullBtn').textContent=on?'✕ EXIT':'⛶ FULL';});
+document.querySelector('#fullBtn').onclick=toggleFullscreen;document.querySelector('#settingsFull').onclick=()=>{settings.classList.remove('open');toggleFullscreen()};
 renderer.domElement.addEventListener('click',()=>{if(!('ontouchstart'in window||navigator.maxTouchPoints>0)&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.()});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*sensitivity;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*sensitivity*.8,-1.05,1.05)}});
 

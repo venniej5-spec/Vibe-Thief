@@ -55,25 +55,28 @@ for(let i=-80;i<=80;i+=7){box(.12,.015,2.6,0xe5d9a8,i,-.0,0);box(2.6,.015,.12,0x
 for(let x=-65;x<=65;x+=22){for(let z=-65;z<=65;z+=22){if(Math.abs(x)<17||Math.abs(z)<17)continue;house(x,z,10,10,6+Math.random()*4,[0xc58b62,0xb5a17e,0x83999a,0xd0b77d][Math.floor(Math.random()*4)]);tree(x+7,z+7);}}
 for(let z=-55;z<=55;z+=18){box(.25,5,.25,0x454c50,9,2.5,z);box(1.2,.2,.5,0xffe6a0,9,5,z);}
 const player={x:0,z:8,yaw:0,pitch:-0.12,eye:1.65,vy:0,onGround:true};
-// FIRST-PERSON HANDS + HELD TOOL (attached to camera so they stay in view)
-const hands=new THREE.Group();camera.add(hands);
-const sleeveMat=mat(0x263746),skinMat=mat(0xb9825e),toolMat=mat(0x9da9b2);
-function handBox(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);hands.add(o);return o;}
-handBox(.19,.48,.22,sleeveMat,.34,-.48,-.72);
-handBox(.17,.23,.19,skinMat,.31,-.27,-.78);
-handBox(.14,.42,.2,sleeveMat,-.34,-.51,-.78);
-handBox(.16,.22,.18,skinMat,-.32,-.3,-.82);
-// A small metallic lockpick is visible in the right hand once collected.
-const heldPick=new THREE.Group();hands.add(heldPick);
-const pickA=new THREE.Mesh(new THREE.BoxGeometry(.035,.32,.035),toolMat);pickA.position.set(.36,-.24,-.82);pickA.rotation.z=-.35;heldPick.add(pickA);
-const pickB=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.035),toolMat);pickB.position.set(.45,-.09,-.82);pickB.rotation.z=.2;heldPick.add(pickB);
+// Prominent first-person arms/hands rendered as a camera overlay.
+const hands=new THREE.Group();camera.add(hands);hands.position.set(0,0,0);hands.renderOrder=999;
+const sleeveMat=new THREE.MeshLambertMaterial({color:0x263746,depthTest:false});
+const skinMat=new THREE.MeshLambertMaterial({color:0xb9825e,depthTest:false});
+const toolMat=new THREE.MeshLambertMaterial({color:0xc6d0d8,metalness:.6,depthTest:false});
+function armPart(geo,material,x,y,z,rx=0,ry=0,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.renderOrder=999;hands.add(m);return m;}
+armPart(new THREE.CylinderGeometry(.12,.17,.62,8),sleeveMat,.39,-.48,-.82,0,0,-.45);
+armPart(new THREE.CylinderGeometry(.11,.15,.58,8),sleeveMat,-.39,-.5,-.82,0,0,.45);
+armPart(new THREE.BoxGeometry(.19,.22,.2),skinMat,.29,-.2,-.82);
+armPart(new THREE.BoxGeometry(.19,.22,.2),skinMat,-.29,-.22,-.82);
+const heldPick=new THREE.Group();heldPick.position.set(.36,-.2,-.76);heldPick.renderOrder=999;hands.add(heldPick);
+const pickA=new THREE.Mesh(new THREE.BoxGeometry(.045,.34,.045),toolMat);pickA.rotation.z=-.35;pickA.renderOrder=999;heldPick.add(pickA);
+const pickB=new THREE.Mesh(new THREE.BoxGeometry(.24,.045,.045),toolMat);pickB.position.set(.08,.14,0);pickB.rotation.z=.2;pickB.renderOrder=999;heldPick.add(pickB);
 heldPick.visible=false;
-
 let cash=0,sneaking=false,lootTaken=false,nearLoot=false;
 const loot=new THREE.Group();loot.position.set(3,0,8);scene.add(loot);
 const chest=box(.9,.65,.65,0xb77a24,0,.38,0,loot);box(.95,.12,.68,0xf2c65e,0,.55,0,loot);const glow=new THREE.PointLight(0xffc64a,2,8);glow.position.set(0,1.3,0);loot.add(glow);
 const car=new THREE.Group();car.position.set(-5,0,17);scene.add(car);box(2.1,.7,3.8,0x168bb0,0,.65,0,car);box(1.65,.8,1.8,0x263c4c,0,1.35,-.15,car);for(const x of [-1,1])for(const z of [-1.2,1.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,8),mat(0x202326));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);car.add(w);}
-const keys={};onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=true;if(k===' '){e.preventDefault();if(player.onGround){player.vy=6;player.onGround=false}}if(k==='shift'){sneaking=true;document.querySelector('#sneak').textContent='SNEAK: ON'}if(k==='e')document.querySelector('#action').click();};onkeyup=e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='shift'){sneaking=false;document.querySelector('#sneak').textContent='SNEAK: OFF'}};
+const keys={};
+document.addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k===' '&&player.onGround){player.vy=6;player.onGround=false;}if(k==='shift'){sneaking=true;document.querySelector('#sneak').textContent='SNEAK: ON';}if(k==='e')document.querySelector('#action').click();});
+document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();keys[k]=false;if(k==='shift'){sneaking=false;document.querySelector('#sneak').textContent='SNEAK: OFF';}});
+window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;sneaking=false;});
 let joyX=0,joyY=0;let sensitivity=.005;let controlMode='auto';const joy=document.querySelector('#joy'),nub=document.querySelector('#nub');
 function setJoy(e){const r=joy.getBoundingClientRect();let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const l=Math.hypot(x,y)||1;if(l>42){x=x/l*42;y=y/l*42;}joyX=x/42;joyY=y/42;nub.style.transform=`translate(${x}px,${y}px)`;}
 joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);setJoy(e)};joy.onpointermove=e=>{if(e.buttons)setJoy(e)};function resetJoy(){joyX=joyY=0;nub.style.transform='translate(0,0)'}joy.onpointerup=resetJoy;joy.onpointercancel=resetJoy;
@@ -121,7 +124,12 @@ document.addEventListener('pointerlockchange',()=>say(document.pointerLockElemen
 
 document.querySelector('#sneak').onclick=()=>{sneaking=!sneaking;document.querySelector('#sneak').textContent='SNEAK: '+(sneaking?'ON':'OFF');say(sneaking?'You are moving quietly.':'You are walking normally.')};
 document.querySelector('#jump').onclick=()=>{if(player.onGround){player.vy=6;player.onGround=false}};
-document.querySelector('#action').onclick=()=>{if(nearLoot&&!lootTaken){lootTaken=true;cash+=250;loot.visible=false;say('Loot collected! +$250. Explore the city for more.');document.querySelector('#stats').textContent='ON FOOT · CASH 
+document.querySelector('#action').onclick=()=>{
+ if(nearLoot&&!lootTaken){lootTaken=true;cash+=250;loot.visible=false;say('Loot collected! +$250.');document.querySelector('#stats').textContent='ON FOOT · CASH $'+cash;}
+ else if(!hasLockpick&&Math.hypot(player.x+4,player.z-8)<3){hasLockpick=true;heldPick.visible=true;say('Lockpick collected! It is now in your hand.');}
+ else if(Math.hypot(player.x-car.position.x,player.z-car.position.z)<4){say('Car found!');}
+ else say('Nothing nearby. Explore and approach objects to interact.');
+};
 // Prevent missing robbery-state variables from crashing the render loop.
 let hasLockpick=false,insideHouse=false,houseUnlocked=false,safeOpened=false;
 const clock=new THREE.Clock();let elapsed=0;

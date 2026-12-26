@@ -153,28 +153,4 @@ renderer.render(scene,camera);}
 animate();
 onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));};
 </script>
-</body></html>+cash;}else if(!hasLockpick&&Math.hypot(player.x+4,player.z-8)<3){hasLockpick=true;heldPick.visible=true;say('Lockpick collected! It is now visible in your hand.');}else if(Math.hypot(player.x-car.position.x,player.z-car.position.z)<4){say('Car found! Vehicle driving will be added in the next build.');}else say('Nothing nearby. Explore and approach objects to interact.');};
-// Prevent missing robbery-state variables from crashing the render loop.
-let hasLockpick=false,insideHouse=false,houseUnlocked=false,safeOpened=false;
-const clock=new THREE.Clock();let elapsed=0;
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
-let sx=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),sy=joyY+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(sx,sy);if(len>1){sx/=len;sy/=len;}
-const speed=sneaking?2.1:4.3;const forwardX=-Math.sin(player.yaw),forwardZ=-Math.cos(player.yaw),rightX=Math.cos(player.yaw),rightZ=-Math.sin(player.yaw);
-player.x+=(forwardX*(-sy)+rightX*sx)*speed*dt;player.z+=(forwardZ*(-sy)+rightZ*sx)*speed*dt;
-player.vy-=15*dt;player.eye+=player.vy*dt;if(player.eye<1.65){player.eye=1.65;player.vy=0;player.onGround=true;}
-player.x=THREE.MathUtils.clamp(player.x,-82,82);player.z=THREE.MathUtils.clamp(player.z,-82,82);
-camera.position.set(player.x,player.eye+(sneaking?-.45:0),player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);camera.updateMatrixWorld();
-loot.rotation.y=elapsed*.6;loot.position.y=.12+Math.sin(elapsed*2)*.12;glow.intensity=1.5+Math.sin(elapsed*4)*.5;
-nearLoot=!lootTaken&&Math.hypot(player.x-3,player.z-8)<3.2;
-if(nearLoot)say('Press INTERACT to collect the loot!');
-const nearTool=!hasLockpick&&Math.hypot(player.x+4,player.z-8)<3;
-const nearDoor=Math.hypot(player.x,player.z+19.8)<4;
-if(nearTool)say('LOCKPICK TOOL nearby — press INTERACT to collect.');heldPick.visible=hasLockpick;
-else if(nearDoor&&!insideHouse)say(houseUnlocked?'House unlocked — press INTERACT to enter.':(hasLockpick?'Locked house — press INTERACT to pick the lock.':'Find the lockpick tool first.'));
-else if(insideHouse&&Math.hypot(player.x+3,player.z+23)<3&&!lootTaken)say('Valuables found — press INTERACT to collect $400.');
-else if(insideHouse&&Math.hypot(player.x-3,player.z+23)<3&&!safeOpened)say('Electronic safe — press INTERACT to hack it for $750.');
-renderer.render(scene,camera);}
-animate();
-onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));};
-</script>
 </body></html>

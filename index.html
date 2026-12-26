@@ -12,24 +12,27 @@ canvas{display:block;cursor:crosshair}#hud{position:fixed;inset:0;pointer-events
 #stats{position:absolute;top:42px;left:15px;font-size:12px;text-shadow:0 2px 5px #000}
 #hint{position:absolute;top:76px;left:50%;transform:translateX(-50%);padding:8px 12px;border-radius:10px;background:#07121dcc;font-size:12px;white-space:nowrap;text-align:center}
 #cross{position:absolute;left:50%;top:50%;width:8px;height:8px;border:1px solid #fff;border-radius:50%;transform:translate(-50%,-50%);opacity:.85}
-#joy{position:absolute;left:18px;bottom:78px;width:122px;height:122px;border:2px solid #ffffff88;background:#15243288;border-radius:50%;pointer-events:auto;touch-action:none}
+#joy{position:absolute;left:18px;bottom:86px;width:122px;height:122px;border:2px solid #ffffff88;background:#15243288;border-radius:50%;pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:37px;top:37px;width:44px;height:44px;background:#42dfffcc;border:2px solid #fff;border-radius:50%}
-#buttons{position:absolute;right:15px;bottom:78px;display:flex;flex-direction:column;gap:9px;pointer-events:auto}
-button{border:1px solid #65e7ff;background:#102e43eF;color:#fff;border-radius:13px;padding:11px 14px;font-weight:800;font-size:12px;min-width:92px;touch-action:manipulation;cursor:pointer}
+#buttons{position:absolute;right:15px;bottom:86px;display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+button{border:1px solid #65e7ff;background:#102e43eF;color:#fff;border-radius:12px;padding:10px 13px;font-weight:800;font-size:12px;min-width:108px;touch-action:manipulation;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
 #look{position:absolute;right:0;top:0;width:58%;height:70%;pointer-events:auto;touch-action:none}
 #footer{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff99;white-space:nowrap}
 
-/* Minecraft-style hotbar & inventory */
-#hotbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:5px;background:#1b1b1be6;border:2px solid #555;border-radius:6px;pointer-events:auto}
+/* Stable Minecraft-style hotbar (cached DOM, zero rebuild flicker) */
+#hotbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%) translateZ(0);display:flex;gap:4px;padding:5px;background:#1b1b1be6;border:2px solid #555;border-radius:6px;pointer-events:auto;backface-visibility:hidden}
 .slot{position:relative;width:44px;height:44px;background:#3a3a3a;border:2px solid #222;box-shadow:inset 2px 2px 0 #6e6e6e,inset -2px -2px 0 #1f1f1f;display:flex;align-items:center;justify-content:center;font-size:20px;user-select:none}
 .slot.active{border-color:#45e2ff;box-shadow:0 0 0 1px #45e2ff,inset 2px 2px 0 #8beeff}
 .slot .qty{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:900;color:#fff;text-shadow:1px 1px 0 #000}
+
 #invModal{display:none;position:fixed;inset:0;background:#00000099;align-items:center;justify-content:center;z-index:20;pointer-events:auto}
 #invModal.open{display:flex}
-#invPanel{background:#2b2b2b;border:3px solid #6b6b6b;box-shadow:inset 2px 2px 0 #8f8f8f,0 12px 32px #000;padding:14px;border-radius:8px;width:460px;max-width:94vw;max-height:86vh;overflow-y:auto}
+#invPanel{background:#2b2b2b;border:3px solid #6b6b6b;box-shadow:inset 2px 2px 0 #8f8f8f,0 12px 32px #000;padding:14px;border-radius:8px;width:490px;max-width:94vw;max-height:86vh;overflow-y:auto}
 #invHeader{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-weight:900;font-size:14px;color:#ffd86b}
 #invGrid{display:grid;grid-template-columns:repeat(9,44px);gap:4px;max-width:100%;overflow-x:auto}
 #invInfo{margin-top:10px;font-size:12px;color:#d8eef7;min-height:18px}
+.row-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 #stolenSection{margin-top:14px;border-top:1px solid #555;padding-top:10px}
 #stolenSection h3{margin:0 0 8px;font-size:12px;letter-spacing:.5px;color:#45e2ff;text-transform:uppercase}
 table.stolen-table{width:100%;border-collapse:collapse;font-size:12px;background:#1e2429}
@@ -42,27 +45,33 @@ table.stolen-table tfoot td{background:#121a21;font-weight:800;color:#45e2ff}
 </head>
 <body>
 <div id="hud">
- <div id="brand">VIBE THIEF 3D</div><div id="stats">1ST PERSON · CASH $0</div>
- <div id="hint">Click view to lock mouse (or drag right). Find the glowing loot.</div><div id="cross"></div>
+ <div id="brand">VIBE THIEF 3D</div><div id="stats">1ST PERSON · CASH $0 · TRUNK 0</div>
+ <div id="hint">Enter the open house ahead (-12, 6) to steal loot, then stash it in the car trunk.</div><div id="cross"></div>
  <div id="look"></div>
  <div id="joy"><div id="nub"></div></div>
  <div id="buttons">
-   <button id="action">INTERACT</button>
+   <button id="action">INTERACT (E)</button>
+   <button id="trunkGrab" disabled>TRUNK GRAB</button>
+   <button id="trunkDrop" disabled>TRUNK DROP</button>
    <button id="sneak">SNEAK: OFF</button>
    <button id="jump">JUMP</button>
    <button id="invBtn">BAG (I)</button>
  </div>
  <div id="hotbar"></div>
- <div id="footer">WASD / JOYSTICK: MOVE · MOUSE / DRAG: LOOK · E: INTERACT · I: INVENTORY</div>
+ <div id="footer">WASD: MOVE · CLICK/DRAG: LOOK · E: STEAL/TRUNK · I: BAG</div>
 </div>
 
 <div id="invModal" aria-hidden="true">
   <div id="invPanel">
     <div id="invHeader"><span>STOLEN LOOT INVENTORY</span><button id="closeInv" style="min-width:auto;padding:4px 10px">X</button></div>
     <div id="invGrid"></div>
-    <div id="invInfo">Select a slot to inspect stolen items.</div>
+    <div id="invInfo">Select a slot to inspect or drop into the car trunk.</div>
+    <div class="row-actions">
+      <button id="modalDropTrunk">DROP SELECTED TO TRUNK</button>
+      <button id="modalGrabTrunk">GRAB 1 FROM TRUNK</button>
+    </div>
     <div id="stolenSection">
-      <h3>Things We Stole</h3>
+      <h3>Things We Stole (Bag + Trunk)</h3>
       <table class="stolen-table">
         <thead>
           <tr><th>Item</th><th class="num">Qty</th><th class="num">Value</th><th class="num">Subtotal</th></tr>
@@ -87,7 +96,6 @@ addEventListener('error',e=>showFatal(e.message||'Unknown script error'));
 addEventListener('unhandledrejection',e=>showFatal(String(e.reason||'Promise rejection')));
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc5d5);scene.fog=new THREE.Fog(0x9cc5d5,45,150);
-// Strict first-person camera (no third-person toggle or external body mesh)
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.08,220);
 scene.add(camera);
 
@@ -96,133 +104,277 @@ renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();s
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x65705d,2));
 const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-25,45,20);scene.add(sun);
+
 const mat=(c)=>new THREE.MeshLambertMaterial({color:c});
-function box(w,h,d,c,x,y,z,group=scene){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);group.add(m);return m;}
+const colliders=[]; // { minX, maxX, minZ, maxZ }
+function addCollider(x,z,w,d){colliders.push({minX:x-w/2,maxX:x+w/2,minZ:z-d/2,maxZ:z+d/2});}
+function box(w,h,d,c,x,y,z,group=scene,solid=false){
+  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));
+  m.position.set(x,y,z);group.add(m);
+  if(solid)addCollider(x,z,w,d);
+  return m;
+}
 function tree(x,z){box(.45,2,.45,0x765137,x,1,z);const a=new THREE.Mesh(new THREE.ConeGeometry(1.6,3,5),mat(0x34764b));a.position.set(x,3.1,z);scene.add(a);const b=new THREE.Mesh(new THREE.ConeGeometry(1.2,2.3,5),mat(0x438b53));b.position.set(x,4.1,z);scene.add(b);}
-function house(x,z,w,d,h,color){box(w,h,d,color,x,h/2,z);box(w+0.5,.35,d+0.5,0x493d39,x,h+.16,z);box(w*.24,h*.32,.12,0x263e50,x-w*.22,h*.48,z+d/2+.07);box(w*.24,h*.32,.12,0x263e50,x+w*.22,h*.48,z+d/2+.07);box(.9,1.7,.14,0x68432d,x,h*.48,z-d/2-.08);box(w*.25,.5,.2,0xe3b75e,x,h+.42,z+d/2+.12);}
+function house(x,z,w,d,h,color){box(w,h,d,color,x,h/2,z,scene,true);box(w+0.5,.35,d+0.5,0x493d39,x,h+.16,z);box(w*.24,h*.32,.12,0x263e50,x-w*.22,h*.48,z+d/2+.07);box(w*.24,h*.32,.12,0x263e50,x+w*.22,h*.48,z+d/2+.07);box(.9,1.7,.14,0x68432d,x,h*.48,z-d/2-.08);box(w*.25,.5,.2,0xe3b75e,x,h+.42,z+d/2+.12);}
+
+// Ground & roads
 box(180,1,180,0x66845d,0,-.6,0);
 box(14,.12,180,0x30383c,0,-.03,0);box(180,.12,14,0x30383c,0,-.02,0);
-for(let i=-80;i<=80;i+=7){box(.12,.015,2.6,0xe5d9a8,i,-.0,0);box(2.6,.015,.12,0xe5d9a8,0,.0,i);}
-for(let x=-65;x<=65;x+=22){for(let z=-65;z<=65;z+=22){if(Math.abs(x)<17||Math.abs(z)<17)continue;house(x,z,10,10,6+Math.random()*4,[0xc58b62,0xb5a17e,0x83999a,0xd0b77d][Math.floor(Math.random()*4)]);tree(x+7,z+7);}}
+for(let i=-80;i<=80;i+=7){box(.12,.015,2.6,0xe5d9a8,i,0,0);box(2.6,.015,.12,0xe5d9a8,0,0,i);}
+for(let x=-65;x<=65;x+=22){for(let z=-65;z<=65;z+=22){if(Math.abs(x)<17||Math.abs(z)<17)continue;if(x===-21&&z===1)continue;house(x,z,10,10,6+Math.random()*4,[0xc58b62,0xb5a17e,0x83999a,0xd0b77d][Math.floor(Math.random()*4)]);tree(x+7,z+7);}}
 for(let z=-55;z<=55;z+=18){box(.25,5,.25,0x454c50,9,2.5,z);box(1.2,.2,.5,0xffe6a0,9,5,z);}
 
-// First-person right hand & sleeve only (view-model)
-const handRig=new THREE.Group();
-handRig.position.set(0.36,-0.32,-0.58);
-camera.add(handRig);
-const sleeve=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.16,0.34),mat(0x223344));sleeve.position.set(0,0,0.16);handRig.add(sleeve);
-const palm=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.1,0.16),mat(0xd9a27c));palm.position.set(0,0,-0.04);handRig.add(palm);
-const thumb=new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.1),mat(0xc9916b));thumb.position.set(-0.07,0.02,-0.08);thumb.rotation.y=0.45;handRig.add(thumb);
-const fingers=new THREE.Mesh(new THREE.BoxGeometry(0.13,0.055,0.09),mat(0xd9a27c));fingers.position.set(0,-0.01,-0.14);handRig.add(fingers);
+// Robbably low-poly house interior at (-12, 0, 6) with open front doorway
+const interiorProps=[];
+function buildRobbableHouse(cx,cz){
+  const g=new THREE.Group();g.position.set(cx,0,cz);scene.add(g);
+  const w=10,d=10,h=4.2,t=0.45;
+  // Wood floor & ceiling
+  box(w,0.2,d,0x8c6239,0,0.05,0,g);
+  box(w+0.5,0.35,d+0.5,0x493d39,0,h+0.18,0,g);
+  // Back wall, left wall, right wall (solid)
+  box(w,h,t,0xc9b29b,0,h/2,-d/2,g);addCollider(cx,cz-d/2,w,t);
+  box(t,h,d,0xc9b29b,-w/2,h/2,0,g);addCollider(cx-w/2,cz,t,d);
+  box(t,h,d,0xc9b29b,w/2,h/2,0,g);addCollider(cx+w/2,cz,t,d);
+  // Front wall with doorway opening (gap width 2.4)
+  const sideW=(w-2.4)/2;
+  box(sideW,h,t,0xc9b29b,-(2.4/2+sideW/2),h/2,d/2,g);addCollider(cx-(2.4/2+sideW/2),cz+d/2,sideW,t);
+  box(sideW,h,t,0xc9b29b,(2.4/2+sideW/2),h/2,d/2,g);addCollider(cx+(2.4/2+sideW/2),cz+d/2,sideW,t);
+  box(2.4,h-2.5,t,0x68432d,0,2.5+(h-2.5)/2,d/2,g);
+  // Low-poly furniture (sofa, coffee table, cabinet)
+  box(3.2,0.75,1.1,0x455a64,-2.4,0.45,-2.6,g);addCollider(cx-2.4,cz-2.6,3.2,1.1);
+  box(1.8,0.5,1.0,0x5d4037,-2.4,0.3,-1.0,g);addCollider(cx-2.4,cz-1.0,1.8,1.0);
+  box(2.4,1.0,0.7,0x6d4c41,2.6,0.55,-3.2,g);addCollider(cx+2.6,cz-3.2,2.4,0.7);
+  // Warm interior lamp
+  const lamp=new THREE.PointLight(0xffd28a,2.4,12);lamp.position.set(0,3.2,0);g.add(lamp);
 
+  function addLootProp(id,name,icon,value,lx,ly,lz,geoFn){
+    const prop=new THREE.Group();prop.position.set(cx+lx,ly,cz+lz);scene.add(prop);
+    geoFn(prop);
+    const light=new THREE.PointLight(0xffc64a,1.2,4.5);light.position.set(0,0.6,0);prop.add(light);
+    interiorProps.push({id,name,icon,value,mesh:prop,stolen:false});
+  }
+  addLootProp('tv_flat','Flatscreen TV','📺',450,2.6,1.35,-3.2,p=>box(1.5,0.85,0.16,0x1a232b,0,0,0,p));
+  addLootProp('laptop','Gaming Laptop','💻',300,-2.4,0.72,-1.0,p=>{box(0.55,0.04,0.38,0x37474f,0,0,0,p);const s=box(0.55,0.34,0.03,0x263238,0,0.18,-0.18,p);s.rotation.x=-0.2;});
+  addLootProp('watch','Gold Watch','⌚',180,2.8,1.15,-2.9,p=>box(0.22,0.12,0.22,0xf2c65e,0,0,0,p));
+  addLootProp('gold_chest','Gilded Loot Chest','🧰',250,0,0.45,1.8,p=>{box(.9,.65,.65,0xb77a24,0,0,0,p);box(.95,.12,.68,0xf2c65e,0,.22,0,p);});
+}
+buildRobbableHouse(-12,6);
+
+// First-person right hand & sleeve
+const handRig=new THREE.Group();handRig.position.set(0.36,-0.32,-0.58);camera.add(handRig);
+box(0.16,0.16,0.34,0x223344,0,0,0.16,handRig);
+box(0.14,0.1,0.16,0xd9a27c,0,0,-0.04,handRig);
+const thumb=box(0.05,0.05,0.1,0xc9916b,-0.07,0.02,-0.08,handRig);thumb.rotation.y=0.45;
+box(0.13,0.055,0.09,0xd9a27c,0,-0.01,-0.14,handRig);
 let actionAnim=0;
-function triggerHandAction(){actionAnim=1;}
+
+// Car + trunk visual stack at rear/bottom
+const car=new THREE.Group();car.position.set(-5,0,17);scene.add(car);
+box(2.1,.7,3.8,0x168bb0,0,.65,0,car);
+box(1.65,.8,1.8,0x263c4c,0,1.35,-.15,car);
+for(const x of [-1,1])for(const z of [-1.2,1.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,8),mat(0x202326));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);car.add(w);}
+const trunkMarker=new THREE.Mesh(new THREE.BoxGeometry(1.3,0.12,0.5),mat(0x45e2ff));
+trunkMarker.position.set(0,0.22,2.15);car.add(trunkMarker);
+const trunkVisuals=new THREE.Group();trunkVisuals.position.set(0,0.35,2.15);car.add(trunkVisuals);
 
 const player={x:0,z:24,yaw:0,pitch:0,eye:1.65,vy:0,onGround:true};
-let cash=0,sneaking=false,lootTaken=false,nearLoot=false;
+let sneaking=false;
 
-// Inventory state: 27 slots (top 9 = hotbar) + stolen ledger
+// Cached DOM slots (zero rebuild = zero flicker)
 const SLOT_COUNT=27;
 const inventory=Array.from({length:SLOT_COUNT},()=>null);
-const stolenLedger=new Map();
+const trunkInventory=[];
 let selectedSlot=0;
+const hotbarEls=[];
+const gridEls=[];
+
+function buildSlotNode(index,targetArr){
+  const el=document.createElement('div');
+  el.className='slot';
+  const iconEl=document.createElement('span');iconEl.className='icon';
+  const qtyEl=document.createElement('span');qtyEl.className='qty';
+  el.append(iconEl,qtyEl);
+  el.onclick=()=>{
+    selectedSlot=index;
+    syncInventoryUI();
+    const item=inventory[index];
+    document.querySelector('#invInfo').textContent=item
+      ? `${item.name} (x${item.qty}) — Est. value $${item.value*item.qty}`
+      : `Slot ${index+1}: Empty`;
+  };
+  targetArr.push({el,iconEl,qtyEl});
+  return el;
+}
+const hotbarRoot=document.querySelector('#hotbar');
+const gridRoot=document.querySelector('#invGrid');
+for(let i=0;i<SLOT_COUNT;i++){
+  if(i<9)hotbarRoot.appendChild(buildSlotNode(i,hotbarEls));
+  gridRoot.appendChild(buildSlotNode(i,gridEls));
+}
+
+function syncTrunkVisuals(){
+  trunkVisuals.clear();
+  const count=Math.min(trunkInventory.length,6);
+  for(let i=0;i<count;i++){
+    const col=i%3-1,row=Math.floor(i/3);
+    box(0.36,0.26,0.32,0xf2c65e,col*0.42,row*0.28,0,trunkVisuals);
+  }
+}
 
 function renderStolenTable(){
+  const map=new Map();
+  for(const s of inventory){
+    if(!s)continue;
+    const cur=map.get(s.id)||{...s,qty:0};
+    cur.qty+=s.qty;map.set(s.id,cur);
+  }
+  for(const s of trunkInventory){
+    const cur=map.get(s.id)||{...s,qty:0};
+    cur.qty+=s.qty;map.set(s.id,cur);
+  }
+  const rows=[...map.values()];
   const tbody=document.querySelector('#stolenTableBody');
   const totalEl=document.querySelector('#stolenTotal');
-  const rows=[...stolenLedger.values()];
   if(!rows.length){
     tbody.innerHTML='<tr><td colspan="4" style="color:#9fb2bf;text-align:center">Nothing stolen yet.</td></tr>';
-    totalEl.textContent='$0';
-    return;
+    totalEl.textContent='$0';return;
   }
   let total=0;
   tbody.innerHTML=rows.map(item=>{
-    const sub=item.qty*item.value;
-    total+=sub;
+    const sub=item.qty*item.value;total+=sub;
     return `<tr><td>${item.icon} ${item.name}</td><td class="num">${item.qty}</td><td class="num">$${item.value}</td><td class="num">$${sub}</td></tr>`;
   }).join('');
   totalEl.textContent='$'+total;
 }
 
-function renderInventory(){
-  const hotbarEl=document.querySelector('#hotbar');
-  const gridEl=document.querySelector('#invGrid');
-  hotbarEl.innerHTML='';gridEl.innerHTML='';
+function syncInventoryUI(){
+  let bagValue=0;
   for(let i=0;i<SLOT_COUNT;i++){
     const item=inventory[i];
-    const makeSlot=()=>{
-      const el=document.createElement('div');
-      el.className='slot'+(i===selectedSlot?' active':'');
-      if(item){
-        el.innerHTML=`<span>${item.icon}</span><span class="qty">${item.qty>1?item.qty:''}</span>`;
-      }
-      el.onclick=()=>{
-        selectedSlot=i;
-        renderInventory();
-        document.querySelector('#invInfo').textContent=item
-          ? `${item.name} (x${item.qty}) — Est. value $${item.value * item.qty}`
-          : `Slot ${i+1}: Empty`;
-      };
-      return el;
-    };
-    if(i<9)hotbarEl.appendChild(makeSlot());
-    gridEl.appendChild(makeSlot());
+    if(item)bagValue+=item.value*item.qty;
+    const active=i===selectedSlot?'slot active':'slot';
+    const icon=item?item.icon:'';
+    const qty=item&&item.qty>1?String(item.qty):'';
+    if(i<9){
+      const h=hotbarEls[i];
+      if(h.el.className!==active)h.el.className=active;
+      if(h.iconEl.textContent!==icon)h.iconEl.textContent=icon;
+      if(h.qtyEl.textContent!==qty)h.qtyEl.textContent=qty;
+    }
+    const g=gridEls[i];
+    if(g.el.className!==active)g.el.className=active;
+    if(g.iconEl.textContent!==icon)g.iconEl.textContent=icon;
+    if(g.qtyEl.textContent!==qty)g.qtyEl.textContent=qty;
   }
+  const trunkCount=trunkInventory.reduce((a,b)=>a+b.qty,0);
+  document.querySelector('#stats').textContent=`1ST PERSON · BAG $${bagValue} · TRUNK ${trunkCount}`;
+  syncTrunkVisuals();
   renderStolenTable();
 }
+syncInventoryUI();
 
-function addItem(item){
+function addToBag(item){
   const qty=item.qty||1;
-  const existing=inventory.findIndex(s=>s&&s.id===item.id);
-  if(existing!==-1){inventory[existing].qty+=qty;}
-  else{
-    const empty=inventory.findIndex(s=>s===null);
-    if(empty===-1)return false;
-    inventory[empty]={...item,qty};
-  }
-  const prev=stolenLedger.get(item.id);
-  if(prev)prev.qty+=qty;
-  else stolenLedger.set(item.id,{id:item.id,name:item.name,icon:item.icon,value:item.value,qty});
-  renderInventory();
-  return true;
+  const ex=inventory.findIndex(s=>s&&s.id===item.id);
+  if(ex!==-1){inventory[ex].qty+=qty;syncInventoryUI();return true;}
+  const em=inventory.findIndex(s=>s===null);
+  if(em===-1)return false;
+  inventory[em]={id:item.id,name:item.name,icon:item.icon,value:item.value,qty};
+  syncInventoryUI();return true;
 }
-renderInventory();
 
+function getTrunkAnchor(){
+  const local=new THREE.Vector3(0,0.2,2.15);
+  return car.localToWorld(local);
+}
+function nearTrunk(){
+  const a=getTrunkAnchor();
+  return Math.hypot(player.x-a.x,player.z-a.z)<3.2;
+}
+
+function dropSelectedToTrunk(){
+  const item=inventory[selectedSlot];
+  if(!item){say('Selected bag slot is empty.');return;}
+  const taken={id:item.id,name:item.name,icon:item.icon,value:item.value,qty:1};
+  item.qty-=1;
+  if(item.qty<=0)inventory[selectedSlot]=null;
+  const ex=trunkInventory.find(t=>t.id===taken.id);
+  if(ex)ex.qty+=1;else trunkInventory.push(taken);
+  syncInventoryUI();
+  say(`Dropped ${taken.name} into car trunk.`);
+}
+
+function grabFromTrunk(){
+  if(!trunkInventory.length){say('Car trunk is empty.');return;}
+  const last=trunkInventory[trunkInventory.length-1];
+  const one={id:last.id,name:last.name,icon:last.icon,value:last.value,qty:1};
+  if(!addToBag(one)){say('Bag is full!');return;}
+  last.qty-=1;
+  if(last.qty<=0)trunkInventory.pop();
+  syncInventoryUI();
+  say(`Grabbed ${one.name} from car trunk.`);
+}
+
+let lastHint='';
+function say(t){if(t!==lastHint){lastHint=t;document.querySelector('#hint').textContent=t;}}
+
+function findNearestProp(){
+  let best=null,bestD=3.2;
+  for(const p of interiorProps){
+    if(p.stolen)continue;
+    const d=Math.hypot(player.x-p.mesh.position.x,player.z-p.mesh.position.z);
+    if(d<bestD){bestD=d;best=p;}
+  }
+  return best;
+}
+
+function doInteract(){
+  actionAnim=1;
+  const prop=findNearestProp();
+  if(prop){
+    if(!addToBag(prop)){say('Bag is full! Open BAG (I).');return;}
+    prop.stolen=true;prop.mesh.visible=false;
+    say(`Stole ${prop.name} (+$${prop.value}).`);
+    return;
+  }
+  if(nearTrunk()){
+    if(inventory[selectedSlot])dropSelectedToTrunk();
+    else grabFromTrunk();
+    return;
+  }
+  say('Nothing in reach. Enter (-12, 6) for loot or go to the rear of the car.');
+}
+
+// Controls & modal
 const invModal=document.querySelector('#invModal');
 function toggleInv(force){
   const open=typeof force==='boolean'?force:!invModal.classList.contains('open');
   invModal.classList.toggle('open',open);
   invModal.setAttribute('aria-hidden',String(!open));
-  if(open){if(document.pointerLockElement)document.exitPointerLock();renderStolenTable();}
+  if(open&&document.pointerLockElement)document.exitPointerLock();
+  if(open)renderStolenTable();
 }
 document.querySelector('#invBtn').onclick=()=>toggleInv();
 document.querySelector('#closeInv').onclick=()=>toggleInv(false);
+document.querySelector('#action').onclick=doInteract;
+document.querySelector('#trunkGrab').onclick=grabFromTrunk;
+document.querySelector('#trunkDrop').onclick=dropSelectedToTrunk;
+document.querySelector('#modalDropTrunk').onclick=dropSelectedToTrunk;
+document.querySelector('#modalGrabTrunk').onclick=grabFromTrunk;
+document.querySelector('#sneak').onclick=()=>{sneaking=!sneaking;document.querySelector('#sneak').textContent='SNEAK: '+(sneaking?'ON':'OFF');};
+document.querySelector('#jump').onclick=()=>{if(player.onGround){player.vy=6;player.onGround=false;}};
 
-const loot=new THREE.Group();loot.position.set(3,0,8);scene.add(loot);
-box(.9,.65,.65,0xb77a24,0,.38,0,loot);box(.95,.12,.68,0xf2c65e,0,.55,0,loot);const glow=new THREE.PointLight(0xffc64a,2,8);glow.position.set(0,1.3,0);loot.add(glow);
-const car=new THREE.Group();car.position.set(-5,0,17);scene.add(car);box(2.1,.7,3.8,0x168bb0,0,.65,0,car);box(1.65,.8,1.8,0x263c4c,0,1.35,-.15,car);for(const x of [-1,1])for(const z of [-1.2,1.2]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,8),mat(0x202326));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);car.add(w);}
-
-// Desktop Pointer Lock look (first-person mouse aim)
-renderer.domElement.addEventListener('click',()=>{
-  if(!invModal.classList.contains('open')&&renderer.domElement.requestPointerLock){
-    renderer.domElement.requestPointerLock();
-  }
-});
-document.addEventListener('mousemove',e=>{
-  if(document.pointerLockElement!==renderer.domElement||invModal.classList.contains('open'))return;
-  player.yaw-=e.movementX*.0028;
-  player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*.0025,-1.05,1.05);
-});
+renderer.domElement.addEventListener('click',()=>{if(!invModal.classList.contains('open')&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock();});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement!==renderer.domElement||invModal.classList.contains('open'))return;player.yaw-=e.movementX*.0028;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*.0025,-1.05,1.05);});
 
 const keys={};
 onkeydown=e=>{
-  const k=e.key.toLowerCase();
-  keys[k]=true;
+  const k=e.key.toLowerCase();keys[k]=true;
   if(k==='i'||k==='tab'){e.preventDefault();toggleInv();}
   if(k==='e')doInteract();
   if(k===' '&&player.onGround){player.vy=6;player.onGround=false;}
-  if(k>='1'&&k<='9'){selectedSlot=Number(k)-1;renderInventory();}
+  if(k>='1'&&k<='9'){selectedSlot=Number(k)-1;syncInventoryUI();}
 };
 onkeyup=e=>keys[e.key.toLowerCase()]=false;
 
@@ -233,25 +385,13 @@ let lookId=null,lastX=0,lastY=0;const look=document.querySelector('#look');
 look.onpointerdown=e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(e.pointerId)};
 look.onpointermove=e=>{if(lookId!==e.pointerId)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;player.yaw-=dx*.005;player.pitch=THREE.MathUtils.clamp(player.pitch-dy*.004,-1.05,1.05)};
 look.onpointerup=look.onpointercancel=()=>lookId=null;
-function say(t){document.querySelector('#hint').textContent=t;}
-document.querySelector('#sneak').onclick=()=>{sneaking=!sneaking;document.querySelector('#sneak').textContent='SNEAK: '+(sneaking?'ON':'OFF');say(sneaking?'You are moving quietly.':'You are walking normally.')};
-document.querySelector('#jump').onclick=()=>{if(player.onGround){player.vy=6;player.onGround=false}};
 
-function doInteract(){
-  triggerHandAction();
-  if(nearLoot&&!lootTaken){
-    const added=addItem({id:'gold_chest',name:'Gilded Loot Chest',icon:'🧰',value:250,qty:1});
-    if(!added){say('Inventory full! Open BAG (I) to check slots.');return;}
-    lootTaken=true;cash+=250;loot.visible=false;
-    say('Stole Gilded Loot Chest! Added to inventory & table (+$250).');
-    document.querySelector('#stats').textContent='1ST PERSON · CASH $'+cash;
-  }else if(Math.hypot(player.x-car.position.x,player.z-car.position.z)<4){
-    say('Checked car door — locked for now. Vehicle driving comes next.');
-  }else{
-    say('Nothing nearby to pick up.');
+function collides(nx,nz,radius=0.45){
+  for(const c of colliders){
+    if(nx+radius>c.minX&&nx-radius<c.maxX&&nz+radius>c.minZ&&nz-radius<c.maxZ)return true;
   }
+  return false;
 }
-document.querySelector('#action').onclick=doInteract;
 
 const clock=new THREE.Clock();let elapsed=0;
 function animate(){
@@ -263,26 +403,35 @@ function animate(){
     const len=Math.hypot(sx,sy);if(len>1){sx/=len;sy/=len;}
     moving=len>0.08;
     const speed=sneaking?2.1:4.3;
-    const forwardX=-Math.sin(player.yaw),forwardZ=-Math.cos(player.yaw),rightX=Math.cos(player.yaw),rightZ=-Math.sin(player.yaw);
-    player.x+=(forwardX*(-sy)+rightX*sx)*speed*dt;player.z+=(forwardZ*(-sy)+rightZ*sx)*speed*dt;
+    const fx=-Math.sin(player.yaw),fz=-Math.cos(player.yaw),rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
+    const nx=THREE.MathUtils.clamp(player.x+(fx*(-sy)+rx*sx)*speed*dt,-82,82);
+    const nz=THREE.MathUtils.clamp(player.z+(fz*(-sy)+rz*sx)*speed*dt,-82,82);
+    if(!collides(nx,player.z))player.x=nx;
+    if(!collides(player.x,nz))player.z=nz;
     player.vy-=15*dt;player.eye+=player.vy*dt;if(player.eye<1.65){player.eye=1.65;player.vy=0;player.onGround=true;}
-    player.x=THREE.MathUtils.clamp(player.x,-82,82);player.z=THREE.MathUtils.clamp(player.z,-82,82);
     camera.position.set(player.x,player.eye+(sneaking?-.45:0),player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);
   }
+
   if(actionAnim>0){
-    actionAnim=Math.max(0,actionAnim-dt*3.2);
-    const swing=Math.sin(actionAnim*Math.PI);
-    handRig.position.set(0.36-swing*0.14,-0.32+swing*0.07,-0.58-swing*0.24);
-    handRig.rotation.set(-swing*0.55,-swing*0.35,0);
+    actionAnim=Math.max(0,actionAnim-dt*3.2);const s=Math.sin(actionAnim*Math.PI);
+    handRig.position.set(0.36-s*0.14,-0.32+s*0.07,-0.58-s*0.24);handRig.rotation.set(-s*0.55,-s*0.35,0);
   }else{
     const bob=moving?Math.sin(elapsed*(sneaking?6:10))*0.018:Math.sin(elapsed*2)*0.004;
-    handRig.position.set(0.36,-0.32+bob,-0.58);
-    handRig.rotation.set(0,0,0);
+    handRig.position.set(0.36,-0.32+bob,-0.58);handRig.rotation.set(0,0,0);
   }
 
-  loot.rotation.y=elapsed*.6;loot.position.y=.12+Math.sin(elapsed*2)*.12;glow.intensity=1.5+Math.sin(elapsed*4)*.5;
-  nearLoot=!lootTaken&&Math.hypot(player.x-3,player.z-8)<3.2;
-  if(nearLoot)say('Press INTERACT (or E) to pick up the loot!');
+  for(const p of interiorProps){if(!p.stolen)p.mesh.rotation.y=Math.sin(elapsed*1.2+p.value)*0.15;}
+
+  const atTrunk=nearTrunk();
+  const trunkGrabBtn=document.querySelector('#trunkGrab');
+  const trunkDropBtn=document.querySelector('#trunkDrop');
+  trunkGrabBtn.disabled=!(atTrunk&&trunkInventory.length>0);
+  trunkDropBtn.disabled=!(atTrunk&&Boolean(inventory[selectedSlot]));
+
+  const nearProp=findNearestProp();
+  if(nearProp)say(`Press E / INTERACT to steal ${nearProp.name} ($${nearProp.value})`);
+  else if(atTrunk)say('At car trunk: use TRUNK DROP / TRUNK GRAB (or E).');
+
   renderer.render(scene,camera);
 }
 animate();

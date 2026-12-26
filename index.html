@@ -47,6 +47,19 @@ for(let i=-80;i<=80;i+=7){box(.12,.015,2.6,0xe5d9a8,i,-.0,0);box(2.6,.015,.12,0x
 for(let x=-65;x<=65;x+=22){for(let z=-65;z<=65;z+=22){if(Math.abs(x)<17||Math.abs(z)<17)continue;house(x,z,10,10,6+Math.random()*4,[0xc58b62,0xb5a17e,0x83999a,0xd0b77d][Math.floor(Math.random()*4)]);tree(x+7,z+7);}}
 for(let z=-55;z<=55;z+=18){box(.25,5,.25,0x454c50,9,2.5,z);box(1.2,.2,.5,0xffe6a0,9,5,z);}
 const player={x:0,z:24,yaw:0,pitch:0,eye:1.65,vy:0,onGround:true};
+// Visible first-person character body: arms/hands ahead, legs visible when looking down
+const body=new THREE.Group();scene.add(body);
+const shirtMat=mat(0x263746),pantsMat=mat(0x202a34),skinMat=mat(0xb9825e),shoeMat=mat(0x15191d);
+function bodyPart(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);body.add(o);return o;}
+bodyPart(.48,.58,.28,shirtMat,0,1.22,0); // torso
+bodyPart(.18,.48,.2,shirtMat,-.36,1.15,-.18); // left arm
+bodyPart(.18,.48,.2,shirtMat,.36,1.15,-.18); // right arm
+bodyPart(.16,.2,.17,skinMat,-.36,.88,-.42); // left hand
+bodyPart(.16,.2,.17,skinMat,.36,.88,-.42); // right hand
+bodyPart(.2,.68,.24,pantsMat,-.14,.48,.02); // left leg
+bodyPart(.2,.68,.24,pantsMat,.14,.48,.02); // right leg
+bodyPart(.22,.14,.34,shoeMat,-.14,.12,-.04); // left shoe
+bodyPart(.22,.14,.34,shoeMat,.14,.12,-.04); // right shoe
 let cash=0,sneaking=false,lootTaken=false,nearLoot=false;
 const loot=new THREE.Group();loot.position.set(3,0,8);scene.add(loot);
 const chest=box(.9,.65,.65,0xb77a24,0,.38,0,loot);box(.95,.12,.68,0xf2c65e,0,.55,0,loot);const glow=new THREE.PointLight(0xffc64a,2,8);glow.position.set(0,1.3,0);loot.add(glow);
@@ -70,7 +83,7 @@ const speed=sneaking?2.1:4.3;const forwardX=-Math.sin(player.yaw),forwardZ=-Math
 player.x+=(forwardX*(-sy)+rightX*sx)*speed*dt;player.z+=(forwardZ*(-sy)+rightZ*sx)*speed*dt;
 player.vy-=15*dt;player.eye+=player.vy*dt;if(player.eye<1.65){player.eye=1.65;player.vy=0;player.onGround=true;}
 player.x=THREE.MathUtils.clamp(player.x,-82,82);player.z=THREE.MathUtils.clamp(player.z,-82,82);
-camera.position.set(player.x,player.eye+(sneaking?-.45:0),player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);
+camera.position.set(player.x,player.eye+(sneaking?-.45:0),player.z);camera.rotation.order='YXZ';camera.rotation.set(player.pitch,player.yaw,0);\nbody.position.set(player.x,0,player.z);body.rotation.y=player.yaw;body.visible=!sneaking;
 loot.rotation.y=elapsed*.6;loot.position.y=.12+Math.sin(elapsed*2)*.12;glow.intensity=1.5+Math.sin(elapsed*4)*.5;
 nearLoot=!lootTaken&&Math.hypot(player.x-3,player.z-8)<3.2;
 if(nearLoot)say('Press INTERACT to collect the loot!');renderer.render(scene,camera);}

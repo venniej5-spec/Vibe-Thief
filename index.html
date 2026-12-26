@@ -293,19 +293,82 @@ box(.13,.09,.15,0xd19c78,0,0,-.04,handRig);
 const gunMesh=box(.07,.11,.26,0x1a1e22,0,.06,-.18,handRig);gunMesh.visible=false;
 let actionAnim=0;
 
+/* ============================================================
+   LOW-POLY MERCEDES-STYLE SEDAN
+   Front of the car = -Z (direction of travel), rear/trunk = +Z
+   ============================================================ */
 const car=new THREE.Group();car.position.set(-4,0,28);scene.add(car);
-box(2.05,.62,4.1,0x2c4e66,0,.62,0,car);
-box(1.66,.68,1.95,0x1c2933,0,1.25,-.2,car);
-box(1.58,.42,.08,0x375266,0,1.25,.78,car);
-box(1.58,.38,.08,0x2c4252,0,1.25,-1.18,car);
-for(const x of [-1.02,1.02])for(const z of [-1.32,1.32]){
-  const w=new THREE.Mesh(new THREE.CylinderGeometry(.39,.39,.24,12),mat(0x181a1d));
-  w.rotation.z=Math.PI/2;w.position.set(x,.39,z);car.add(w);
-}
-const trunkPivot=new THREE.Group();trunkPivot.position.set(0,.88,-1.25);car.add(trunkPivot);
-box(1.78,.12,1.05,0x244157,0,0,-.52,trunkPivot);
-const trunkVisuals=new THREE.Group();trunkVisuals.position.set(0,.55,-1.75);car.add(trunkVisuals);
 const carState={speed:0,yaw:0,trunkOpen:0};
+
+const carPaint=mat(0x2a4f6b);
+const carGlass=mat(0x16222c);
+const carTrim=mat(0x1b2126);
+const carChrome=mat(0xc3ccd3);
+
+// Builds a flat-shaded extruded side profile. pts = [lengthAlongCar, height]
+// +length maps to -Z (front of the car)
+function extrudeProfile(pts,depth,material){
+  const shape=new THREE.Shape();
+  shape.moveTo(pts[0][0],pts[0][1]);
+  for(let i=1;i<pts.length;i++)shape.lineTo(pts[i][0],pts[i][1]);
+  shape.closePath();
+  const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,steps:1});
+  geo.translate(0,0,-depth/2);
+  geo.rotateY(Math.PI/2);
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo,material);
+}
+
+// --- main body: nose, hood, beltline, rear deck, sills ---
+const bodyPts=[
+  [ 2.28,0.30],[ 2.32,0.66],[ 2.06,0.80],[ 0.98,0.90],
+  [-1.42,0.92],[-2.02,0.90],[-2.26,0.74],[-2.32,0.36],
+  [-2.10,0.22],[ 2.04,0.22]
+];
+car.add(extrudeProfile(bodyPts,1.84,carPaint));
+
+// --- greenhouse (narrower cabin) ---
+const cabinPts=[[0.98,0.88],[0.44,1.38],[-0.80,1.40],[-1.48,0.88]];
+car.add(extrudeProfile(cabinPts,1.62,carGlass));
+
+// roof panel in body colour
+box(1.68,.09,1.32,0x2a4f6b,0,1.41,0.18,car);
+
+// --- wheels (tires + rims) ---
+const tireMat=mat(0x14171a),rimMat=mat(0x9aa4ac);
+for(const [wx,wz] of [[-.84,-1.40],[.84,-1.40],[-.84,1.44],[.84,1.44]]){
+  const tire=new THREE.Mesh(new THREE.CylinderGeometry(.40,.40,.28,14),tireMat);
+  tire.rotation.z=Math.PI/2;tire.position.set(wx,.40,wz);car.add(tire);
+  const rim=new THREE.Mesh(new THREE.CylinderGeometry(.23,.23,.29,12),rimMat);
+  rim.rotation.z=Math.PI/2;rim.position.set(wx,.40,wz);car.add(rim);
+}
+
+// --- grille, bumpers, lights, mirrors ---
+box(.92,.26,.08,0x12171c,0,.50,-2.30,car);              // grille
+box(1.74,.16,.12,0x1b2126,0,.32,-2.22,car);             // front bumper
+box(1.74,.16,.12,0x1b2126,0,.32,2.22,car);              // rear bumper
+box(.34,.14,.08,0xf3f8ff,-.62,.66,-2.26,car);           // headlights
+box(.34,.14,.08,0xf3f8ff,.62,.66,-2.26,car);
+box(.34,.14,.08,0xc0392b,-.64,.70,2.28,car);            // taillights
+box(.34,.14,.08,0xc0392b,.64,.70,2.28,car);
+box(.13,.08,.14,0x1b2126,-.94,.96,-.52,car);            // mirrors
+box(.13,.08,.14,0x1b2126,.94,.96,-.52,car);
+box(1.5,.05,3.1,0x22303a,0,.94,0,car).visible=false;    // (unused placeholder)
+
+// --- three-pointed star emblem in a ring ---
+const ring=new THREE.Mesh(new THREE.TorusGeometry(.12,.022,6,18),carChrome);
+ring.position.set(0,.50,-2.35);car.add(ring);
+const starG=new THREE.Group();starG.position.set(0,.50,-2.35);car.add(starG);
+for(let i=0;i<3;i++){
+  const arm=new THREE.Group();arm.rotation.z=i*Math.PI*2/3;
+  const spoke=new THREE.Mesh(new THREE.BoxGeometry(.022,.13,.02),carChrome);
+  spoke.position.y=.065;arm.add(spoke);starG.add(arm);
+}
+
+// --- trunk lid (hinged at the rear deck) + stash visuals ---
+const trunkPivot=new THREE.Group();trunkPivot.position.set(0,.90,1.35);car.add(trunkPivot);
+box(1.76,.10,.86,0x244157,0,0,.45,trunkPivot);
+const trunkVisuals=new THREE.Group();trunkVisuals.position.set(0,.99,1.75);car.add(trunkVisuals);
 
 const player={x:0,z:32,yaw:0,pitch:0,eye:1.65,vy:0,onGround:true};
 let sneaking=false,inCar=false,busted=false;
@@ -337,7 +400,9 @@ function syncUI(){
   document.querySelector('#stats').textContent=`${inCar?'DRIVING':'ON FOOT'} · CASH $${cash} · BAG ${bagItems.length}/${BAG_MAX} (${getBagWeight().toFixed(1)}kg) · TRUNK ${trunkItems.length}/${TRUNK_MAX} · LOOT $${val}`;
   document.querySelector('#alertBar').textContent=`ALERT: ${alertLevel>=70?'POLICE HUNTING':alertLevel>20?'SUSPICIOUS':'CLEAR'} (${Math.round(alertLevel)}%) · PICK:${lockpicks} HACK:${hackers} AMMO:${ammo}`;
   document.querySelector('#shopCash').textContent=`Cash: $${cash}`;
-  gunMesh.visible=hasGun&&!inCar;
+  // hand only shows on foot
+  handRig.visible=!inCar&&!busted;
+  gunMesh.visible=hasGun&&!inCar&&!busted;
   const tbody=document.querySelector('#stolenTableBody');
   const all=[...bagItems.map(x=>({...x,where:'Bag'})),...trunkItems.map(x=>({...x,where:'Trunk'}))];
   tbody.innerHTML=all.length?all.map(x=>`<tr><td>${x.icon} ${x.name}</td><td class="num">${x.where}</td><td class="num">${x.weight}kg</td><td class="num">$${x.value}</td></tr>`).join(''):'<tr><td colspan="4" style="color:#9fb2bf;text-align:center">Nothing stolen yet.</td></tr>';
@@ -405,7 +470,7 @@ function drawMinimap(){
 let lastHint='';function say(t){if(t!==lastHint){lastHint=t;document.querySelector('#hint').textContent=t;}}
 function nearShop(){return Math.hypot(player.x-shopPos.x,player.z-(shopPos.z+3.3))<4.3;}
 function nearCar(){return Math.hypot(player.x-car.position.x,player.z-car.position.z)<4.6;}
-function nearTrunk(){const a=car.localToWorld(new THREE.Vector3(0,.2,-2.15));return Math.hypot(player.x-a.x,player.z-a.z)<3.4;}
+function nearTrunk(){const a=car.localToWorld(new THREE.Vector3(0,.2,2.15));return Math.hypot(player.x-a.x,player.z-a.z)<3.4;}
 function findNearestDoor(){return doors.find(d=>!d.unlocked&&Math.hypot(player.x-d.x,player.z-d.z)<3.5)||null;}
 function findNearestProp(){return inCar?null:(props.find(p=>!p.stolen&&Math.hypot(player.x-p.mesh.position.x,player.z-p.mesh.position.z)<3.3)||null);}
 
@@ -472,6 +537,7 @@ function toggleDrive(){
   }else if(nearCar()){
     inCar=true;carState.speed=0;document.querySelector('#cross').style.display='none';document.querySelector('#driveBtn').textContent='EXIT (F)';syncUI();
   }
+  handRig.visible=!inCar&&!busted;
 }
 function doInteract(){
   if(inCar||busted)return;
@@ -489,6 +555,7 @@ function doInteract(){
 
 function triggerBusted(reason){
   busted=true;if(document.pointerLockElement)document.exitPointerLock();
+  handRig.visible=false;
   document.querySelector('#bustedReason').textContent=reason;document.querySelector('#bustedScreen').classList.add('open');
 }
 document.querySelector('#payBailBtn').onclick=()=>{cash=Math.max(0,cash-150);bagItems.length=0;alertLevel=0;busted=false;document.querySelector('#bustedScreen').classList.remove('open');syncUI();};
@@ -587,6 +654,8 @@ function animate(){
   if(alertLevel>=100&&!busted)triggerBusted('Police alert reached 100% — units arrested you.');
   alertLevel=Math.max(0,alertLevel-1.5*dt);
 
+  // hand only exists on foot — hidden while driving or busted
+  handRig.visible=!inCar&&!busted;
   if(!inCar){
     const moving=Math.hypot(sx,sy)>.08;
     if(actionAnim>0){actionAnim=Math.max(0,actionAnim-dt*3.2);const s=Math.sin(actionAnim*Math.PI);handRig.position.set(.36-s*.14,-.32+s*.07,-.58-s*.22);handRig.rotation.set(-s*.5,-s*.3,0);}

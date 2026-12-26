@@ -55,6 +55,20 @@ for(let i=-80;i<=80;i+=7){box(.12,.015,2.6,0xe5d9a8,i,-.0,0);box(2.6,.015,.12,0x
 for(let x=-65;x<=65;x+=22){for(let z=-65;z<=65;z+=22){if(Math.abs(x)<17||Math.abs(z)<17)continue;house(x,z,10,10,6+Math.random()*4,[0xc58b62,0xb5a17e,0x83999a,0xd0b77d][Math.floor(Math.random()*4)]);tree(x+7,z+7);}}
 for(let z=-55;z<=55;z+=18){box(.25,5,.25,0x454c50,9,2.5,z);box(1.2,.2,.5,0xffe6a0,9,5,z);}
 const player={x:0,z:8,yaw:0,pitch:-0.12,eye:1.65,vy:0,onGround:true};
+// FIRST-PERSON HANDS + HELD TOOL (attached to camera so they stay in view)
+const hands=new THREE.Group();camera.add(hands);
+const sleeveMat=mat(0x263746),skinMat=mat(0xb9825e),toolMat=mat(0x9da9b2);
+function handBox(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);hands.add(o);return o;}
+handBox(.19,.48,.22,sleeveMat,.34,-.48,-.72);
+handBox(.17,.23,.19,skinMat,.31,-.27,-.78);
+handBox(.14,.42,.2,sleeveMat,-.34,-.51,-.78);
+handBox(.16,.22,.18,skinMat,-.32,-.3,-.82);
+// A small metallic lockpick is visible in the right hand once collected.
+const heldPick=new THREE.Group();hands.add(heldPick);
+const pickA=new THREE.Mesh(new THREE.BoxGeometry(.035,.32,.035),toolMat);pickA.position.set(.36,-.24,-.82);pickA.rotation.z=-.35;heldPick.add(pickA);
+const pickB=new THREE.Mesh(new THREE.BoxGeometry(.22,.035,.035),toolMat);pickB.position.set(.45,-.09,-.82);pickB.rotation.z=.2;heldPick.add(pickB);
+heldPick.visible=false;
+
 let cash=0,sneaking=false,lootTaken=false,nearLoot=false;
 const loot=new THREE.Group();loot.position.set(3,0,8);scene.add(loot);
 const chest=box(.9,.65,.65,0xb77a24,0,.38,0,loot);box(.95,.12,.68,0xf2c65e,0,.55,0,loot);const glow=new THREE.PointLight(0xffc64a,2,8);glow.position.set(0,1.3,0);loot.add(glow);
@@ -93,8 +107,17 @@ function toggleFullscreen(){
 document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;document.body.classList.toggle('immersive',on);document.querySelector('#fullBtn').textContent=on?'✕ EXIT':'⛶ FULL';});
 document.addEventListener('webkitfullscreenchange',()=>{const on=!!document.webkitFullscreenElement;document.body.classList.toggle('immersive',on);document.querySelector('#fullBtn').textContent=on?'✕ EXIT':'⛶ FULL';});
 document.querySelector('#fullBtn').onclick=toggleFullscreen;document.querySelector('#settingsFull').onclick=()=>{settings.classList.remove('open');toggleFullscreen()};
+
+// Mouse look: pointer-lock when available, plus click-and-drag fallback for browsers/TVs that block it.
+let dragLook=false,dragX=0,dragY=0;
+renderer.domElement.addEventListener('mousedown',e=>{if(e.button!==0)return;dragLook=true;dragX=e.clientX;dragY=e.clientY;});
+document.addEventListener('mouseup',()=>dragLook=false);
 renderer.domElement.addEventListener('click',()=>{if(!('ontouchstart'in window||navigator.maxTouchPoints>0)&&document.pointerLockElement!==renderer.domElement)renderer.domElement.requestPointerLock?.()});
-document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*sensitivity;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*sensitivity*.8,-1.05,1.05)}});
+document.addEventListener('mousemove',e=>{
+ if(document.pointerLockElement===renderer.domElement){player.yaw-=e.movementX*sensitivity;player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*sensitivity*.8,-1.05,1.05);}
+ else if(dragLook){const dx=e.clientX-dragX,dy=e.clientY-dragY;dragX=e.clientX;dragY=e.clientY;player.yaw-=dx*sensitivity;player.pitch=THREE.MathUtils.clamp(player.pitch-dy*sensitivity*.8,-1.05,1.05);}
+});
+document.addEventListener('pointerlockchange',()=>say(document.pointerLockElement===renderer.domElement?'Mouse captured · ESC releases':'Click-drag to look · WASD to move'));
 
 document.querySelector('#sneak').onclick=()=>{sneaking=!sneaking;document.querySelector('#sneak').textContent='SNEAK: '+(sneaking?'ON':'OFF');say(sneaking?'You are moving quietly.':'You are walking normally.')};
 document.querySelector('#jump').onclick=()=>{if(player.onGround){player.vy=6;player.onGround=false}};
@@ -114,7 +137,7 @@ nearLoot=!lootTaken&&Math.hypot(player.x-3,player.z-8)<3.2;
 if(nearLoot)say('Press INTERACT to collect the loot!');
 const nearTool=!hasLockpick&&Math.hypot(player.x+4,player.z-8)<3;
 const nearDoor=Math.hypot(player.x,player.z+19.8)<4;
-if(nearTool)say('LOCKPICK TOOL nearby — press INTERACT to collect.');
+if(nearTool)say('LOCKPICK TOOL nearby — press INTERACT to collect.');heldPick.visible=hasLockpick;
 else if(nearDoor&&!insideHouse)say(houseUnlocked?'House unlocked — press INTERACT to enter.':(hasLockpick?'Locked house — press INTERACT to pick the lock.':'Find the lockpick tool first.'));
 else if(insideHouse&&Math.hypot(player.x+3,player.z+23)<3&&!lootTaken)say('Valuables found — press INTERACT to collect $400.');
 else if(insideHouse&&Math.hypot(player.x-3,player.z+23)<3&&!safeOpened)say('Electronic safe — press INTERACT to hack it for $750.');

@@ -548,8 +548,65 @@ const trunkVisuals=new THREE.Group();trunkVisuals.position.set(0,0.42,1.70);car.
 const handRig=new THREE.Group();
 handRig.position.set(0.34,-0.30,-0.62);
 camera.add(handRig);
-box(0.13,0.13,0.34,0x232f3a,0,0,0.20,handRig);
-box(0.15,0.11,0.17,0xd19c78,0,0,-0.02,handRig);
+
+// First-person right arm: rounded sleeve, palm, separate fingers and thumb.
+// Soft low-poly forms replace the old rectangular wrist/hand blocks.
+const skinMat=new THREE.MeshLambertMaterial({color:0xb98260});
+const skinLightMat=new THREE.MeshLambertMaterial({color:0xc99170});
+const nailMat=new THREE.MeshLambertMaterial({color:0xe0b39a});
+const sleeveMat=mat(0x232f3a);
+
+function handEllipsoid(parent,material,pos,scale){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),material);
+  m.position.set(pos[0],pos[1],pos[2]);
+  m.scale.set(scale[0],scale[1],scale[2]);
+  parent.add(m);
+  return m;
+}
+function handFinger(parent,x,y,z,length,radius,angle){
+  const g=new THREE.Group();
+  g.position.set(x,y,z);
+  g.rotation.y=angle||0;
+  const bone=new THREE.Mesh(
+    new THREE.CapsuleGeometry(radius,length,3,7),
+    skinMat
+  );
+  bone.rotation.x=Math.PI/2;
+  bone.position.z=-length*0.42;
+  g.add(bone);
+  handEllipsoid(g,skinLightMat,[0,0,-length*0.78],[radius*0.94,radius*0.9,radius*1.08]);
+  handEllipsoid(g,nailMat,[0,radius*0.78,-length*0.82],[radius*0.48,0.012,radius*0.72]);
+  parent.add(g);
+  return g;
+}
+
+// Forearm and cuff taper naturally into the hand.
+const forearm=new THREE.Mesh(new THREE.CapsuleGeometry(0.075,0.27,4,9),sleeveMat);
+forearm.rotation.x=Math.PI/2;
+forearm.position.set(0,0,0.19);
+handRig.add(forearm);
+handEllipsoid(handRig,sleeveMat,[0,0,0.025],[0.087,0.082,0.075]);
+handEllipsoid(handRig,skinMat,[0,0,-0.105],[0.082,0.047,0.105]); // wrist
+handEllipsoid(handRig,skinLightMat,[0,0,-0.225],[0.105,0.052,0.125]); // palm
+
+// Four fingers curl slightly forward; each has rounded tips and a visible nail.
+handFinger(handRig,-0.073,0.002,-0.285,0.145,0.021,-0.08);
+handFinger(handRig,-0.025,-0.002,-0.315,0.165,0.022,-0.025);
+handFinger(handRig, 0.025,-0.002,-0.310,0.155,0.021,0.035);
+handFinger(handRig, 0.071,0.002,-0.285,0.132,0.019,0.09);
+
+// Thumb angles inward across the palm instead of forming a square block.
+const thumb=new THREE.Group();
+thumb.position.set(-0.095,0.005,-0.19);
+thumb.rotation.y=-0.68;
+thumb.rotation.x=-0.18;
+const thumbBone=new THREE.Mesh(new THREE.CapsuleGeometry(0.024,0.105,3,8),skinMat);
+thumbBone.rotation.x=Math.PI/2;
+thumbBone.position.set(-0.018,0,-0.055);
+thumb.add(thumbBone);
+handEllipsoid(thumb,skinLightMat,[-0.027,0,-0.112],[0.025,0.023,0.035]);
+handEllipsoid(thumb,nailMat,[-0.027,0.019,-0.12],[0.012,0.006,0.018]);
+handRig.add(thumb);
 
 const gunGroup=new THREE.Group();
 handRig.add(gunGroup);

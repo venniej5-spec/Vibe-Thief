@@ -459,7 +459,7 @@ function makeGuard(i){
 
 function buildHouse(hs,idx){
   const g=new THREE.Group();g.position.set(hs.x,0,hs.z);scene.add(g);
-  const W=11,D=11,H=4.3,T=0.45;
+  const W=18,D=18,H=6.6,T=0.55;
 
   box(W,0.28,D,0x6a5140,0,0.06,0,g);
   box(W,H,T,0x9e9589,0,H/2,-D/2,g);addCollider(hs.x,hs.z-D/2,W,T);
@@ -485,6 +485,15 @@ function buildHouse(hs,idx){
 
   box(W+0.7,0.32,D+0.7,0x393d42,0,H+0.16,0,g);
   box(W-3,0.7,D-3,0x4a5058,0,H+0.55,0,g);
+  box(W-1.4,0.22,D-1.4,0x6d6258,0,3.35,0,g);
+  box(7.0,0.18,0.18,0xb8a58c,-2.2,3.65,7.2,g);
+  for(let x=-5.2;x<=0.8;x+=1.5) box(0.10,1.0,0.10,0x4a5968,x,4.1,7.2,g);
+  for(let st=0;st<12;st++) box(2.8,0.22,0.72,0x80654a,5.2,0.20+st*0.27,-5.8+st*0.72,g);
+  for(const side of [-1,1]){const rail=box(0.12,3.1,0.12,0x4b5662,5.2+side*1.35,2.0,-1.8,g);rail.rotation.x=-0.66;}
+  box(4.2,0.55,1.0,0x315b72,-5.0,3.85,-3.8,g);
+  box(4.2,0.65,0.22,0x244557,-5.0,4.2,-4.2,g);
+  box(2.2,0.16,1.1,0x8a6542,4.8,3.65,-5.0,g);
+  box(1.0,0.18,0.65,0xe6e2d8,4.2,3.78,-5.0,g);
 
   /* --- door frame + swinging panel --- */
   box(0.22,2.75,0.5,0x2b3036,-1.36,1.375,D/2,g);
@@ -557,12 +566,29 @@ function buildHouse(hs,idx){
   box(0.10,0.08,0.10,0x31dfff,-2.9,1.42,frontZ,g);
   box(0.10,0.08,0.10,0x31dfff,2.9,1.42,frontZ,g);
   /* CCTV camera on the street-facing corner */
-  const cctv=new THREE.Group();cctv.position.set(W/2+0.25,3.35,D/2+0.25);g.add(cctv);
-  box(0.16,0.16,0.16,0x29333d,0,0,0,cctv);
-  box(0.36,0.22,0.28,0x64717f,0.18,-0.08,0.18,cctv);
-  const lens=new THREE.Mesh(new THREE.SphereGeometry(0.075,8,6),new THREE.MeshBasicMaterial({color:0xff3b65}));
-  lens.position.set(0.22,-0.08,0.33);cctv.add(lens);
-  cctvUnits.push({mesh:cctv,phase:idx*0.9});
+  if(idx%3===0){
+    const cctv=new THREE.Group();cctv.position.set(W/2+0.25,4.8,D/2+0.25);g.add(cctv);
+    box(0.20,0.18,0.18,0x29333d,0,0,0,cctv);
+    box(0.42,0.24,0.32,0x64717f,0.18,-0.08,0.18,cctv);
+    const lens=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,6),new THREE.MeshBasicMaterial({color:0xff3b65}));
+    lens.position.set(0.22,-0.08,0.36);cctv.add(lens);
+    const scan=new THREE.Group();scan.position.set(0,0.075,D/2+5.1);g.add(scan);
+    const ring=new THREE.Mesh(new THREE.RingGeometry(3.5,3.68,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.82,side:THREE.DoubleSide}));
+    ring.rotation.x=-Math.PI/2;scan.add(ring);
+    const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(0,3.55);shape.absarc(0,0,3.55,Math.PI/2,Math.PI/2+0.52,false);shape.lineTo(0,0);
+    const wedge=new THREE.Mesh(new THREE.ShapeGeometry(shape,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.16,side:THREE.DoubleSide,depthWrite:false}));
+    wedge.rotation.x=-Math.PI/2;scan.add(wedge);
+    const dot=new THREE.Mesh(new THREE.SphereGeometry(0.13,8,6),new THREE.MeshBasicMaterial({color:0xffffff}));
+    dot.position.set(0,0.04,3.55);scan.add(dot);
+    cctvUnits.push({mesh:cctv,scan,dot,phase:idx*0.9});
+  }
+
+  const fridge=new THREE.Group();fridge.position.set(-6.2,0.02,4.5);g.add(fridge);
+  box(1.35,2.7,1.15,0xb8c3cb,0,1.35,0,fridge);
+  box(0.045,2.48,0.035,0x65727d,0,1.35,0.59,fridge);
+  box(0.055,0.72,0.055,0x4c5964,-0.38,1.45,0.61,fridge);
+  box(0.055,0.72,0.055,0x4c5964,0.38,1.45,0.61,fridge);
+  props.push({id:'fridge_'+idx,houseIndex:idx,name:'Double-door fridge',icon:'🧊',value:650,weight:38,mesh:fridge,stolen:false,wx:hs.x-6.2,wz:hs.z+4.5,carryable:true});
 
   /* --- loot on tables --- */
   for(let k=0;k<2;k++){
@@ -585,18 +611,7 @@ function buildHouse(hs,idx){
     props.push({id:L[0]+'_'+idx+'_'+k,houseIndex:idx,name:L[1],icon:L[2],value:L[3],weight:L[4],mesh:pm,stolen:false,wx,wz});
   }
 
-  /* --- resident NPC: strolls around and pauses at the kitchen to cook --- */
-  const resident=makeGuard(idx+2);
-  resident.scale.setScalar(0.82);
-  resident.position.set(hs.x+1.7,0,hs.z-1.1);
-  scene.add(resident);
-  residents.push({mesh:resident,homeX:hs.x,homeZ:hs.z,phase:Math.random()*6.28,cook:false,cookTimer:0,dead:false});
-  
-  /* --- bodyguard standing outside, facing the street --- */
-  const gd=makeGuard(idx);
-  gd.position.set(hs.x,0,hs.z+D/2+3.0);
-  scene.add(gd);
-  guards.push({mesh:gd,phase:Math.random()*6.28,knockedOut:false,koTimer:0,dead:false});
+  /* Mansions are currently empty: no residents or guards are spawned. */
 }
 
 // Every generated city block is now a robbable low-poly home.
@@ -608,13 +623,7 @@ for(let bx=-112;bx<=112;bx+=56){
   }
 }
 houseSpots.forEach(buildHouse);
-/* Patrol officers stationed around the residential blocks. */
-for(let i=0;i<Math.min(8,houseSpots.length);i++){
-  const hs=houseSpots[(i*3)%houseSpots.length];
-  const officer=makeGuard(i+1);officer.scale.setScalar(0.94);
-  officer.position.set(hs.x+15,0,hs.z+13);scene.add(officer);
-  policeUnits.push({mesh:officer,homeX:officer.position.x,homeZ:officer.position.z,dead:false,phase:i*1.7});
-}
+/* Residential district intentionally has no NPCs or police patrols. */
 
 
 /* ---------------------- SHOP ---------------------- */
@@ -810,16 +819,17 @@ muscleCarLoader.load('./car.glb',(gltf)=>{
 
 
 /* ============================ HAND + GUN ============================ */
+let carriedProp=null;
 const handRig=new THREE.Group();
 handRig.position.set(0.34,-0.30,-0.62);
 camera.add(handRig);
 
 // First-person right arm: rounded sleeve, palm, separate fingers and thumb.
 // Soft low-poly forms replace the old rectangular wrist/hand blocks.
-const skinMat=new THREE.MeshLambertMaterial({color:0xb98260});
-const skinLightMat=new THREE.MeshLambertMaterial({color:0xc99170});
-const nailMat=new THREE.MeshLambertMaterial({color:0xe0b39a});
-const sleeveMat=mat(0x232f3a);
+const skinMat=mat(0x202a35);
+const skinLightMat=mat(0x344453);
+const nailMat=mat(0x202a35);
+const sleeveMat=mat(0x26313c);
 
 function handEllipsoid(parent,material,pos,scale){
   const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),material);
@@ -1152,8 +1162,18 @@ function carHits(x,z){
 }
 
 /* ---------------------- INTERACT ---------------------- */
+function dropCarriedProp(){
+  if(!carriedProp)return;
+  scene.attach(carriedProp.mesh);
+  const fwd=new THREE.Vector3();camera.getWorldDirection(fwd);
+  carriedProp.mesh.position.set(player.x+fwd.x*2.2,0.12,player.z+fwd.z*2.2);
+  carriedProp.mesh.rotation.set(0,player.yaw,0);
+  carriedProp.stolen=false;carriedProp.wx=carriedProp.mesh.position.x;carriedProp.wz=carriedProp.mesh.position.z;
+  carriedProp=null;say('Set the large item down.');
+}
 function doInteract(){
   if(inCar||busted) return;
+  if(carriedProp){dropCarriedProp();return;}
   actionAnim=1;
   if(nearShop()){ sellAllLoot(); return; }
   const win=houseSpots.find(h=>h.window&&Math.hypot(player.x-h.window.x,player.z-h.window.z)<2.8);
@@ -1162,6 +1182,7 @@ function doInteract(){
   if(d){ openBreach(d); return; }
   const p=findNearestProp();
   if(p){
+    if(p.carryable){carriedProp=p;p.stolen=true;camera.attach(p.mesh);p.mesh.position.set(0.34,-0.28,-1.25);p.mesh.rotation.set(0,0,0);say('Carrying '+p.name+'. Press Q or INTERACT to set it down.');return;}
     if(bagItems.length>=BAG_MAX){ say('Bag full (5/5)! Stash it in the open car trunk.'); return; }
     p.stolen=true; p.mesh.visible=false;
     bagItems.push({id:p.id,name:p.name,icon:p.icon,value:p.value,weight:p.weight});
@@ -1292,6 +1313,7 @@ onkeydown=e=>{
   if(k==='f') toggleDrive();
   if(k==='e') doInteract();
   if(k==='g') shootGun();
+  if(k==='q'&&carriedProp) dropCarriedProp();
   if(k==='x'){ trunkOpen=!trunkOpen; syncUI(); }
   if(k===' '&&!inCar&&!busted&&player.onGround){ player.vy=5.8; player.onGround=false; }
   if(k>='1'&&k<='5'){ selectedSlot=Number(k)-1; syncUI(); }
@@ -1453,8 +1475,7 @@ function animate(){
     n.mesh.rotation.x=n.cook?Math.sin(t*7)*0.035:0;
   }
 
-  /* CCTV heads sweep their view across the fenced entrances. */
-  for(const cam of cctvUnits) cam.mesh.rotation.y=Math.sin(elapsed*0.55+cam.phase)*0.62;
+  for(const cam of cctvUnits){const angle=elapsed*0.72+cam.phase;cam.mesh.rotation.y=Math.sin(angle)*0.62;cam.scan.rotation.y=angle;cam.dot.position.set(Math.cos(angle)*3.55,0.04,Math.sin(angle)*3.55);}
   /* Police patrol the blocks, then pursue the player when the alert rises. */
   for(const cop of policeUnits){
     if(cop.dead||!cop.mesh.visible) continue;

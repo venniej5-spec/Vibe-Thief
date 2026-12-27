@@ -410,7 +410,7 @@ function makeBuilding(x,z,w,d,h,colorHex){
 }
 
 /* ---------------------- ROBBERY HOUSES ---------------------- */
-const doors=[],props=[],guards=[],residents=[];
+const doors=[],props=[],guards=[],residents=[],cctvUnits=[],policeUnits=[];
 
 const houseSpots=[
   {x:-46,z:44,type:'lock'},
@@ -539,23 +539,33 @@ function buildHouse(hs,idx){
   box(0.48,0.42,0.46,0x30383d,2.9,0.34,-2.25,g);
   box(0.52,0.08,0.52,0x22282c,2.9,0.58,-2.25,g);
 
-  /* --- low-poly front garden and path --- */
-  box(8.5,0.08,5.2,0x52724a,0,0.04,D/2+3.8,g);
-  box(2.0,0.08,4.0,0xb9a17b,0,0.09,D/2+3.2,g);
-  for(const gx of [-3.2,3.2]){
-    box(0.12,0.65,0.12,0x725236,gx,0.34,D/2+5.8,g);
-    const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(0.72,0),mat(0x477b43));
-    shrub.position.set(gx,0.75,D/2+5.8);g.add(shrub);
-    box(0.12,0.75,0.12,0x765237,gx,0.38,D/2+2.2,g);
+  /* --- fenced private yard with a real opening gate --- */
+  const fenceMat=0x343b48,frontZ=D/2+6.0;
+  for(let x=-6;x<=6;x+=1.2){
+    box(0.12,1.15,0.12,fenceMat,x,0.58,frontZ,g);
+    box(0.12,1.15,0.12,fenceMat,x,0.58,-D/2-1.2,g);
   }
-  for(let fx=-4;fx<=4;fx+=0.8) box(0.10,0.55,0.10,0xddd5bd,fx,0.28,D/2+6.3,g);
-  box(8.0,0.10,0.12,0xddd5bd,0,0.32,D/2+6.3,g);
-  // Small garden flowers
-  for(let j=0;j<5;j++){
-    const fl=box(0.10,0.35,0.10,0x3d6b39,-3.2+j*1.6,0.22,D/2+4.9,g);
-    const bloom=new THREE.Mesh(new THREE.IcosahedronGeometry(0.18,0),mat([0xe5c45d,0xd78a9c,0xf0e7d1][j%3]));
-    bloom.position.set(-3.2+j*1.6,0.48,D/2+4.9);g.add(bloom);
+  box(12,0.12,0.12,fenceMat,0,1.05,frontZ,g);
+  box(12,0.12,0.12,fenceMat,0,1.05,-D/2-1.2,g);
+  for(const z of [-D/2-1.2,frontZ]){
+    for(const side of [-1,1]){
+      box(0.12,1.15,7.2,fenceMat,side*6,0.58,z-((z===frontZ)?0:0),g);
+    }
   }
+  // Gate leaves leave a central walk-through gap; they swing open visually.
+  const gateL=box(0.12,1.0,2.2,0x566171,-1.45,0.52,frontZ,g);
+  const gateR=box(0.12,1.0,2.2,0x566171,1.45,0.52,frontZ,g);
+  box(0.18,1.35,0.18,0x8995a5,-2.9,0.68,frontZ,g);
+  box(0.18,1.35,0.18,0x8995a5,2.9,0.68,frontZ,g);
+  box(0.10,0.08,0.10,0x31dfff,-2.9,1.42,frontZ,g);
+  box(0.10,0.08,0.10,0x31dfff,2.9,1.42,frontZ,g);
+  /* CCTV camera on the street-facing corner */
+  const cctv=new THREE.Group();cctv.position.set(W/2+0.25,3.35,D/2+0.25);g.add(cctv);
+  box(0.16,0.16,0.16,0x29333d,0,0,0,cctv);
+  box(0.36,0.22,0.28,0x64717f,0.18,-0.08,0.18,cctv);
+  const lens=new THREE.Mesh(new THREE.SphereGeometry(0.075,8,6),new THREE.MeshBasicMaterial({color:0xff3b65}));
+  lens.position.set(0.22,-0.08,0.33);cctv.add(lens);
+  cctvUnits.push({mesh:cctv,phase:idx*0.9});
 
   /* --- loot on tables --- */
   for(let k=0;k<2;k++){
@@ -583,24 +593,32 @@ function buildHouse(hs,idx){
   resident.scale.setScalar(0.82);
   resident.position.set(hs.x+1.7,0,hs.z-1.1);
   scene.add(resident);
-  residents.push({mesh:resident,homeX:hs.x,homeZ:hs.z,phase:Math.random()*6.28,cook:false,cookTimer:0});
+  residents.push({mesh:resident,homeX:hs.x,homeZ:hs.z,phase:Math.random()*6.28,cook:false,cookTimer:0,dead:false});
   
   /* --- bodyguard standing outside, facing the street --- */
   const gd=makeGuard(idx);
   gd.position.set(hs.x,0,hs.z+D/2+3.0);
   scene.add(gd);
-  guards.push({mesh:gd,phase:Math.random()*6.28,knockedOut:false,koTimer:0});
+  guards.push({mesh:gd,phase:Math.random()*6.28,knockedOut:false,koTimer:0,dead:false});
 }
 
 // Every generated city block is now a robbable low-poly home.
-for(let bx=-112;bx<=112;bx+=28){
-  for(let bz=-112;bz<=112;bz+=28){
+for(let bx=-112;bx<=112;bx+=56){
+  for(let bz=-112;bz<=112;bz+=56){
     if(Math.abs(bx)<19||Math.abs(bz)<19) continue;
     if(houseSpots.some(h=>Math.hypot(h.x-bx,h.z-bz)<24)) continue;
     houseSpots.push({x:bx,z:bz,type:(houseSpots.length%2?'hack':'lock')});
   }
 }
 houseSpots.forEach(buildHouse);
+/* Patrol officers stationed around the residential blocks. */
+for(let i=0;i<Math.min(8,houseSpots.length);i++){
+  const hs=houseSpots[(i*3)%houseSpots.length];
+  const officer=makeGuard(i+1);officer.scale.setScalar(0.94);
+  officer.position.set(hs.x+15,0,hs.z+13);scene.add(officer);
+  policeUnits.push({mesh:officer,homeX:officer.position.x,homeZ:officer.position.z,dead:false,phase:i*1.7});
+}
+
 
 /* ---------------------- SHOP ---------------------- */
 const shopPos={x:26,z:22};
@@ -1085,15 +1103,16 @@ function shootGun(){
   setTimeout(()=>crossEl.classList.remove('hit'),90);
 
   const fwd=new THREE.Vector3();camera.getWorldDirection(fwd);
-  for(const g of guards){
-    if(g.knockedOut) continue;
-    const dx=g.mesh.position.x-player.x,dz=g.mesh.position.z-player.z;
+  const targets=[...guards,...residents,...policeUnits];
+  for(const target of targets){
+    if(target.dead||!target.mesh.visible) continue;
+    const dx=target.mesh.position.x-player.x,dz=target.mesh.position.z-player.z;
     const dist=Math.hypot(dx,dz);
-    if(dist<17){
+    if(dist<22){
       const dot=(fwd.x*dx+fwd.z*dz)/(dist||1);
-      if(dot>0.2){
-        g.knockedOut=true; g.koTimer=60; g.mesh.rotation.x=-1.45;
-        say('Bodyguard down!');
+      if(dot>0.35){
+        target.dead=true;target.knockedOut=false;target.mesh.visible=false;
+        say('Target eliminated.');
         break;
       }
     }
@@ -1425,6 +1444,7 @@ function animate(){
 
   /* ---- residents stroll indoors and pause to cook ---- */
   for(const n of residents){
+    if(n.dead||!n.mesh.visible) continue;
     const t=elapsed+n.phase;
     const cycle=(t%18);
     n.cook=cycle>10;
@@ -1436,8 +1456,28 @@ function animate(){
     n.mesh.rotation.x=n.cook?Math.sin(t*7)*0.035:0;
   }
 
+  /* CCTV heads sweep their view across the fenced entrances. */
+  for(const cam of cctvUnits) cam.mesh.rotation.y=Math.sin(elapsed*0.55+cam.phase)*0.62;
+  /* Police patrol the blocks, then pursue the player when the alert rises. */
+  for(const cop of policeUnits){
+    if(cop.dead||!cop.mesh.visible) continue;
+    const dx=player.x-cop.mesh.position.x,dz=player.z-cop.mesh.position.z;
+    const dist=Math.hypot(dx,dz);
+    let tx=cop.homeX+Math.cos(elapsed*0.28+cop.phase)*4;
+    let tz=cop.homeZ+Math.sin(elapsed*0.28+cop.phase)*4;
+    if(alertLevel>38&&dist<95){tx=player.x;tz=player.z;}
+    const step=(alertLevel>38&&dist<95?3.5:0.75)*dt;
+    if(dist>1.8||alertLevel<=38){
+      cop.mesh.position.x+=(tx-cop.mesh.position.x)*Math.min(1,step);
+      cop.mesh.position.z+=(tz-cop.mesh.position.z)*Math.min(1,step);
+    }
+    cop.mesh.rotation.y=Math.atan2(tx-cop.mesh.position.x,tz-cop.mesh.position.z);
+    if(alertLevel>38&&dist<12&&!inCar) alertLevel=Math.min(100,alertLevel+5*dt);
+  }
+
   /* ---- bodyguards ---- */
   for(const g of guards){
+    if(g.dead||!g.mesh.visible) continue;
     if(g.knockedOut){
       g.koTimer-=dt;
       if(g.koTimer<=0){ g.knockedOut=false; g.mesh.rotation.x=0; }

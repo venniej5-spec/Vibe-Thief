@@ -615,6 +615,66 @@ const shopPos={x:26,z:22};
   addCollider(shopPos.x,shopPos.z,7,6);
 })();
 
+/* ---------------- CYBERPUNK DISTRICT + PLAYER HOME ---------------- */
+function neonSign(group,label,color,x,y,z,w){
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(w,0.72,0.10),new THREE.MeshBasicMaterial({color:0x101622}));
+  plate.position.set(x,y,z);group.add(plate);
+  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=128;
+  const ctx=canvas.getContext('2d');ctx.clearRect(0,0,512,128);
+  ctx.font='bold 66px Arial';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.shadowColor='#'+color.toString(16).padStart(6,'0');ctx.shadowBlur=28;
+  ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillText(label,256,66);
+  const tex=new THREE.CanvasTexture(canvas);
+  const textMesh=new THREE.Mesh(new THREE.PlaneGeometry(w-0.18,0.58),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
+  textMesh.position.set(x,y,z+0.065);group.add(textMesh);
+}
+function addNeonShop(x,z,label,color){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  box(9,4.2,7,0x252c38,0,2.1,0,g);
+  box(9.4,0.28,7.4,0x111722,0,4.22,0,g);
+  box(7.4,2.1,0.12,0x102b3b,0,1.45,3.56,g);
+  box(1.25,2.05,0.18,0x16212b,-3.25,1.05,3.62,g);
+  box(1.25,2.05,0.18,0x16212b,3.25,1.05,3.62,g);
+  neonSign(g,label,color,0,3.55,3.72,6.8);
+  const glow=new THREE.PointLight(color,1.25,15);glow.position.set(0,3.2,4.4);g.add(glow);
+}
+addNeonShop(-30,24,'NIGHT MART',0x22ddff);
+addNeonShop(34,-25,'NEON TECH',0xff38c9);
+addNeonShop(-30,-30,'24H FOOD',0xffb52e);
+addNeonShop(30,55,'PAWN SHOP',0x65ff9a);
+
+/* Player-owned safehouse: recognizable blue-lit home near the starting car. */
+const playerHome=new THREE.Group();playerHome.position.set(-23,0,34);scene.add(playerHome);
+box(12,0.35,10,0x343b48,0,0.18,0,playerHome);
+box(11,4.2,9,0x303746,0,2.25,0,playerHome);
+box(12.2,0.38,10.2,0x171e2b,0,4.45,0,playerHome);
+box(5.2,0.35,5.0,0x202b3c,0,5.75,0,playerHome).rotation.z=-0.42;
+box(1.6,2.7,0.16,0x172333,0,1.5,4.58,playerHome);
+box(0.12,0.42,0.12,0x36d9ff,0.58,1.45,4.70,playerHome);
+for(const x of [-3.6,3.6]){
+  box(1.9,1.65,0.12,0x102b3c,x,2.55,4.58,playerHome);
+  box(2.0,0.08,0.14,0x24dfff,x,2.55,4.68,playerHome);
+}
+neonSign(playerHome,'YOUR SAFEHOUSE',0x28dfff,0,3.75,4.72,7.8);
+const homeGlow=new THREE.PointLight(0x22bfff,1.5,20);homeGlow.position.set(0,3,6);playerHome.add(homeGlow);
+box(7,0.08,5,0x28513b,0,0.25,7.4,playerHome);
+for(let i=0;i<5;i++){const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(0.55,0),mat(0x287b54));shrub.position.set(-3+i*1.5,0.72,8.8);playerHome.add(shrub);}
+for(let i=0;i<4;i++) box(0.10,0.65,0.10,0x36dfff,-4.2+i*2.8,0.4,10.0,playerHome);
+
+/* Wet street puddles: cheap flat reflective-looking neon accents. */
+for(let i=0;i<34;i++){
+  const p=new THREE.Mesh(new THREE.CircleGeometry(0.45+Math.random()*0.85,8),new THREE.MeshBasicMaterial({color:i%2?0x17465a:0x38204a,transparent:true,opacity:0.34,depthWrite:false}));
+  p.rotation.x=-Math.PI/2;p.position.set((Math.random()-0.5)*19,0.052,(Math.random()-0.5)*260);scene.add(p);
+}
+
+/* Lightweight camera-following rain. */
+const rainCount=520,rainPositions=new Float32Array(rainCount*3);
+for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-0.5)*42;rainPositions[i*3+1]=Math.random()*24;rainPositions[i*3+2]=(Math.random()-0.5)*42;}
+const rainGeometry=new THREE.BufferGeometry();rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
+const rain=new THREE.Points(rainGeometry,new THREE.PointsMaterial({color:0x9bdcff,size:0.075,transparent:true,opacity:0.72}));
+scene.add(rain);
+let stormClock=0,lightningFlash=0;
+
 /* ---------------------- CITY GRID ---------------------- */
 const skipList=houseSpots.map(h=>({x:h.x,z:h.z,r:24}));
 skipList.push({x:shopPos.x,z:shopPos.z,r:16});
@@ -1257,6 +1317,22 @@ function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.04);
   elapsed+=dt; mapAccum+=dt;
+  /* Storm rain follows the player/camera so the effect stays local and light. */
+  rain.position.set(player.x,0,player.z);
+  const rp=rainGeometry.attributes.position.array;
+  for(let i=0;i<rainCount;i++){
+    rp[i*3+1]-=18*dt;
+    rp[i*3]+=1.8*dt;
+    if(rp[i*3+1]<0){rp[i*3+1]=18+Math.random()*6;rp[i*3]=(Math.random()-0.5)*42;rp[i*3+2]=(Math.random()-0.5)*42;}
+  }
+  rainGeometry.attributes.position.needsUpdate=true;
+  stormClock+=dt;
+  if(stormClock>10+Math.random()*13){stormClock=0;lightningFlash=0.16;}
+  if(lightningFlash>0){
+    lightningFlash-=dt;
+    sun.intensity=lightningFlash>0?2.8:0.38;
+    scene.background.setHex(lightningFlash>0?0x52647b:0x101a2b);
+  }else{sun.intensity=0.38;}
 
   if(breachModal.classList.contains('open')&&activeDoor&&activeDoor.type==='lock'){
     needlePos+=needleDir*95*dt;

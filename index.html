@@ -26,6 +26,17 @@ button:disabled{opacity:.4;cursor:not-allowed}
  #buttons button{width:62px;min-height:25px;padding:4px 2px;font-size:8px;border-radius:7px}
  #footer{display:none}
 }
+#carControls{display:none;position:absolute;inset:0;pointer-events:none}
+#carControls button{position:absolute;pointer-events:auto;min-width:0;width:64px;height:64px;border-radius:50%;font-size:22px;background:#071b2ddd;border:2px solid #65e7ff;touch-action:none;user-select:none}
+#steerLeft{left:18px;bottom:38px}#steerRight{left:92px;bottom:38px}
+#accelerate{right:18px;bottom:112px;width:72px;height:72px;background:#075b43ee}
+#brake{right:25px;bottom:30px;width:58px;height:58px;background:#6b2020ee;font-size:12px}
+body.driving #carControls{display:block}
+body.driving #joy{display:none}
+#settingsModal .panel{width:360px}
+.setting-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #ffffff22;font-size:13px}
+.setting-line input{width:20px;height:20px;accent-color:#45e2ff}
+@media(max-width:600px){#carControls button{width:58px;height:58px;font-size:19px}#steerLeft{left:12px;bottom:24px}#steerRight{left:78px;bottom:24px}#accelerate{right:12px;bottom:92px;width:66px;height:66px}#brake{right:16px;bottom:20px;width:54px;height:54px}}
 #minimap{position:absolute;right:15px;bottom:24px;width:164px;height:164px;border:2px solid #65e7ffaa;border-radius:12px;background:#11191ee6;box-shadow:0 6px 18px #00000088}
 #look{position:absolute;right:0;top:0;width:58%;height:70%;pointer-events:auto;touch-action:none}
 #footer{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffaa;white-space:nowrap}
@@ -74,6 +85,13 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
    <button id="sneak">SNEAK: OFF</button>
    <button id="jump">JUMP</button>
    <button id="invBtn">BAG (I)</button>
+   <button id="settingsBtn">SETTINGS</button>
+ </div>
+ <div id="carControls">
+   <button id="steerLeft" aria-label="Steer left">◀</button>
+   <button id="steerRight" aria-label="Steer right">▶</button>
+   <button id="accelerate" aria-label="Accelerate">▲</button>
+   <button id="brake" aria-label="Brake and reverse">BRAKE</button>
  </div>
  <canvas id="minimap" width="164" height="164"></canvas>
  <div id="hotbar"></div>
@@ -97,6 +115,14 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
   </div>
 </div>
 
+<div id="settingsModal" class="modal" aria-hidden="true">
+ <div class="panel">
+  <div class="panel-hdr"><span>CONTROL SETTINGS</span><button id="closeSettings" style="min-width:auto;padding:4px 10px">X</button></div>
+  <div class="setting-line"><span>Mouse steering (TV / PC)</span><input id="mouseSteering" type="checkbox" checked></div>
+  <div class="setting-line"><span>Touch driving controls</span><input id="touchDriving" type="checkbox" checked></div>
+  <p style="font-size:11px;color:#b8c8d2">TV / PC: WASD or arrow keys to drive. Move the mouse left/right to steer. Click the game to capture the mouse. Phone: use ◀ ▶ to steer, ▲ to accelerate and BRAKE to slow down / reverse.</p>
+ </div>
+</div>
 <div id="shopModal" class="modal" aria-hidden="true">
   <div class="panel">
     <div class="panel-hdr"><span>BLACK MARKET TOOL SHOP</span><button id="closeShop" style="min-width:auto;padding:4px 10px">X</button></div>
@@ -899,6 +925,8 @@ function shootGun(){
 }
 
 /* ---------------------- VEHICLE ---------------------- */
+let touchSteer=0,touchThrottle=0,mouseSteer=0;
+let mouseSteeringEnabled=true,touchDrivingEnabled=true;
 function toggleDrive(){
   if(busted) return;
   if(inCar){
@@ -909,12 +937,15 @@ function toggleDrive(){
     player.yaw=carState.yaw; player.pitch=0; player.eye=1.65; player.vy=0;
     crossEl.style.display='block';
     driveBtn.textContent='DRIVE (F)';
+    document.body.classList.remove('driving');
+    touchSteer=0;touchThrottle=0;mouseSteer=0;
   } else if(nearCar()){
     inCar=true;
     carState.speed=0; carState.steer=0;
     carState.yaw=car.rotation.y;
     crossEl.style.display='none';
     driveBtn.textContent='EXIT (F)';
+    document.body.classList.add('driving');
   }
   syncUI();
 }
@@ -976,6 +1007,21 @@ function toggleModal(el,force){
   if(open&&document.pointerLockElement) document.exitPointerLock();
 }
 document.querySelector('#invBtn').onclick=()=>toggleModal(invModal);
+const settingsModal=document.querySelector('#settingsModal');
+document.querySelector('#settingsBtn').onclick=()=>toggleModal(settingsModal);
+document.querySelector('#closeSettings').onclick=()=>toggleModal(settingsModal,false);
+document.querySelector('#mouseSteering').onchange=e=>{mouseSteeringEnabled=e.target.checked;};
+document.querySelector('#touchDriving').onchange=e=>{touchDrivingEnabled=e.target.checked;document.querySelector('#carControls').style.display=touchDrivingEnabled?'block':'none';};
+function holdControl(el,down,up){
+ const start=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);down();};
+ const end=e=>{e.preventDefault();up();};
+ el.addEventListener('pointerdown',start);el.addEventListener('pointerup',end);
+ el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
+}
+holdControl(document.querySelector('#steerLeft'),()=>touchSteer=-1,()=>{if(touchSteer<0)touchSteer=0;});
+holdControl(document.querySelector('#steerRight'),()=>touchSteer=1,()=>{if(touchSteer>0)touchSteer=0;});
+holdControl(document.querySelector('#accelerate'),()=>touchThrottle=1,()=>{if(touchThrottle>0)touchThrottle=0;});
+holdControl(document.querySelector('#brake'),()=>touchThrottle=-1,()=>{if(touchThrottle<0)touchThrottle=0;});
 document.querySelector('#closeInv').onclick=()=>toggleModal(invModal,false);
 document.querySelector('#shopBtn').onclick=()=>toggleModal(shopModal);
 document.querySelector('#closeShop').onclick=()=>toggleModal(shopModal,false);
@@ -1007,7 +1053,11 @@ renderer.domElement.addEventListener('click',()=>{
   }
 });
 document.addEventListener('mousemove',e=>{
-  if(inCar||busted||document.pointerLockElement!==renderer.domElement) return;
+  if(busted||document.pointerLockElement!==renderer.domElement) return;
+  if(inCar){
+    if(mouseSteeringEnabled) mouseSteer=THREE.MathUtils.clamp(mouseSteer+e.movementX*0.004,-1,1);
+    return;
+  }
   player.yaw-=e.movementX*0.0028;
   player.pitch=THREE.MathUtils.clamp(player.pitch-e.movementY*0.0025,-1.05,1.05);
 });
@@ -1070,9 +1120,11 @@ function animate(){
     lockNeedleEl.style.left=needlePos+'%';
   }
 
-  const paused=busted||invModal.classList.contains('open')||shopModal.classList.contains('open')||breachModal.classList.contains('open');
-  const sx=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
-  const sy=joyY+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  const paused=busted||invModal.classList.contains('open')||shopModal.classList.contains('open')||breachModal.classList.contains('open')||settingsModal.classList.contains('open');
+  const keyboardX=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+  const keyboardY=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  const sx=inCar?(keyboardX||touchSteer||mouseSteer):(joyX+keyboardX);
+  const sy=inCar?(keyboardY||-touchThrottle):(joyY+keyboardY);
 
   if(!paused){
     if(inCar){
@@ -1083,6 +1135,7 @@ function animate(){
       carState.speed=THREE.MathUtils.clamp(carState.speed,-5,14);
 
       carState.steer+=(sx-carState.steer)*Math.min(1,dt*9);
+      if(mouseSteer!==0&&keyboardX===0&&touchSteer===0) mouseSteer*=Math.pow(0.10,dt);
 
       const grip=Math.min(1,Math.abs(carState.speed)/3.5);
       const dirSign=carState.speed>=0?1:-1;
@@ -1105,14 +1158,14 @@ function animate(){
       carState.spin-=(carState.speed*dt)/0.40;
       for(const w of wheels){
         w.spinG.rotation.x=carState.spin;
-        if(w.front) w.steerG.rotation.y=carState.steer*0.45;
+        if(w.front) w.steerG.rotation.y=-carState.steer*0.45;
       }
       player.x=car.position.x; player.z=car.position.z;
 
       /* level chase camera — no roll, no tilt */
       const bx=Math.sin(carState.yaw),bz=Math.cos(carState.yaw);
-      const desired=new THREE.Vector3(car.position.x+bx*6.6,2.75,car.position.z+bz*6.6);
-      camera.position.lerp(desired,Math.min(1,dt*6));
+      const desired=new THREE.Vector3(car.position.x+bx*4.2,2.15,car.position.z+bz*4.2);
+      camera.position.lerp(desired,Math.min(1,dt*7.5));
       camera.lookAt(car.position.x,1.05,car.position.z);
     } else {
       /* ---- on foot ---- */

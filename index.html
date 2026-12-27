@@ -1056,7 +1056,7 @@ document.querySelector('#trunkDrop').onclick=dropToTrunk;
 document.querySelector('#trunkGrab').onclick=grabFromTrunk;
 document.querySelector('#trunkBtn').onclick=()=>{ trunkOpen=!trunkOpen; syncUI(); };
 document.querySelector('#driveBtn').onclick=toggleDrive;
-document.querySelector('#action').onclick=doInteract;
+document.querySelector('#action').onclick=()=>{document.body.classList.remove('actions-open');doInteract();};
 document.querySelector('#shootBtn').onclick=shootGun;
 document.querySelector('#sneak').onclick=()=>{
   sneaking=!sneaking;

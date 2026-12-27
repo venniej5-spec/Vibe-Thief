@@ -545,16 +545,13 @@ function buildHouse(hs,idx){
     box(0.12,1.15,0.12,fenceMat,x,0.58,frontZ,g);
     box(0.12,1.15,0.12,fenceMat,x,0.58,-D/2-1.2,g);
   }
-  box(12,0.12,0.12,fenceMat,0,1.05,frontZ,g);
+  box(5.0,0.12,0.12,fenceMat,-3.5,1.05,frontZ,g);
+  box(5.0,0.12,0.12,fenceMat,3.5,1.05,frontZ,g);
   box(12,0.12,0.12,fenceMat,0,1.05,-D/2-1.2,g);
-  for(const z of [-D/2-1.2,frontZ]){
-    for(const side of [-1,1]){
-      box(0.12,1.15,7.2,fenceMat,side*6,0.58,z-((z===frontZ)?0:0),g);
-    }
-  }
-  // Gate leaves leave a central walk-through gap; they swing open visually.
-  const gateL=box(0.12,1.0,2.2,0x566171,-1.45,0.52,frontZ,g);
-  const gateR=box(0.12,1.0,2.2,0x566171,1.45,0.52,frontZ,g);
+  for(const side of [-1,1]) box(0.12,1.15,D+7.2,fenceMat,side*6,0.58,2.4,g);
+  // Two gate leaves frame a clear central entrance.
+  const gateL=box(1.45,1.0,0.12,0x566171,-2.15,0.52,frontZ,g);
+  const gateR=box(1.45,1.0,0.12,0x566171,2.15,0.52,frontZ,g);
   box(0.18,1.35,0.18,0x8995a5,-2.9,0.68,frontZ,g);
   box(0.18,1.35,0.18,0x8995a5,2.9,0.68,frontZ,g);
   box(0.10,0.08,0.10,0x31dfff,-2.9,1.42,frontZ,g);

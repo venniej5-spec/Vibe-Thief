@@ -410,7 +410,7 @@ function makeBuilding(x,z,w,d,h,colorHex){
 }
 
 /* ---------------------- ROBBERY HOUSES ---------------------- */
-const doors=[],props=[],guards=[];
+const doors=[],props=[],guards=[],residents=[];
 
 const houseSpots=[
   {x:-46,z:44,type:'lock'},
@@ -463,8 +463,20 @@ function buildHouse(hs,idx){
 
   box(W,0.28,D,0x6a5140,0,0.06,0,g);
   box(W,H,T,0x9e9589,0,H/2,-D/2,g);addCollider(hs.x,hs.z-D/2,W,T);
-  box(T,H,D,0x9e9589,-W/2,H/2,0,g);addCollider(hs.x-W/2,hs.z,T,D);
-  box(T,H,D,0x9e9589, W/2,H/2,0,g);addCollider(hs.x+W/2,hs.z,T,D);
+  // Left wall has a low window opening wide enough to climb through.
+  const winGap=2.35,wallSide=(D-winGap)/2;
+  box(T,H,wallSide,0x9e9589,-W/2,H/2,-(winGap/2+wallSide/2),g);
+  addCollider(hs.x-W/2,hs.z-(winGap/2+wallSide/2),T,wallSide);
+  box(T,H,wallSide,0x9e9589,-W/2,H/2,(winGap/2+wallSide/2),g);
+  addCollider(hs.x-W/2,hs.z+(winGap/2+wallSide/2),T,wallSide);
+  box(T,H-2.05,winGap,0x9e9589,-W/2,H/2+1.025,0,g);
+  box(T,0.32,winGap,0x9e9589,-W/2,2.2,0,g);
+  // Window frame and sill; open centre is the climb-through route.
+  box(0.14,0.12,winGap,0x3b4148,-W/2-0.12,1.05,0,g);
+  box(0.14,0.12,winGap,0x3b4148,-W/2-0.12,2.12,0,g);
+  box(0.14,1.12,0.12,0x3b4148,-W/2-0.12,1.58,-winGap/2,g);
+  box(0.14,1.12,0.12,0x3b4148,-W/2-0.12,1.58,winGap/2,g);
+  hs.window={x:hs.x-W/2-0.8,z:hs.z};
 
   const gap=2.5,sideW=(W-gap)/2;
   box(sideW,H,T,0x9e9589,-(gap/2+sideW/2),H/2,D/2,g);addCollider(hs.x-(gap/2+sideW/2),hs.z+D/2,sideW,T);
@@ -527,6 +539,24 @@ function buildHouse(hs,idx){
   box(0.48,0.42,0.46,0x30383d,2.9,0.34,-2.25,g);
   box(0.52,0.08,0.52,0x22282c,2.9,0.58,-2.25,g);
 
+  /* --- low-poly front garden and path --- */
+  box(8.5,0.08,5.2,0x52724a,0,0.04,D/2+3.8,g);
+  box(2.0,0.08,4.0,0xb9a17b,0,0.09,D/2+3.2,g);
+  for(const gx of [-3.2,3.2]){
+    box(0.12,0.65,0.12,0x725236,gx,0.34,D/2+5.8,g);
+    const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(0.72,0),mat(0x477b43));
+    shrub.position.set(gx,0.75,D/2+5.8);g.add(shrub);
+    box(0.12,0.75,0.12,0x765237,gx,0.38,D/2+2.2,g);
+  }
+  for(let fx=-4;fx<=4;fx+=0.8) box(0.10,0.55,0.10,0xddd5bd,fx,0.28,D/2+6.3,g);
+  box(8.0,0.10,0.12,0xddd5bd,0,0.32,D/2+6.3,g);
+  // Small garden flowers
+  for(let j=0;j<5;j++){
+    const fl=box(0.10,0.35,0.10,0x3d6b39,-3.2+j*1.6,0.22,D/2+4.9,g);
+    const bloom=new THREE.Mesh(new THREE.IcosahedronGeometry(0.18,0),mat([0xe5c45d,0xd78a9c,0xf0e7d1][j%3]));
+    bloom.position.set(-3.2+j*1.6,0.48,D/2+4.9);g.add(bloom);
+  }
+
   /* --- loot on tables --- */
   for(let k=0;k<2;k++){
     const L=lootCatalog[(idx+k)%lootCatalog.length];
@@ -548,6 +578,13 @@ function buildHouse(hs,idx){
     props.push({id:L[0]+'_'+idx+'_'+k,houseIndex:idx,name:L[1],icon:L[2],value:L[3],weight:L[4],mesh:pm,stolen:false,wx,wz});
   }
 
+  /* --- resident NPC: strolls around and pauses at the kitchen to cook --- */
+  const resident=makeGuard(idx+2);
+  resident.scale.setScalar(0.82);
+  resident.position.set(hs.x+1.7,0,hs.z-1.1);
+  scene.add(resident);
+  residents.push({mesh:resident,homeX:hs.x,homeZ:hs.z,phase:Math.random()*6.28,cook:false,cookTimer:0});
+  
   /* --- bodyguard standing outside, facing the street --- */
   const gd=makeGuard(idx);
   gd.position.set(hs.x,0,hs.z+D/2+3.0);
@@ -555,6 +592,14 @@ function buildHouse(hs,idx){
   guards.push({mesh:gd,phase:Math.random()*6.28,knockedOut:false,koTimer:0});
 }
 
+// Every generated city block is now a robbable low-poly home.
+for(let bx=-112;bx<=112;bx+=28){
+  for(let bz=-112;bz<=112;bz+=28){
+    if(Math.abs(bx)<19||Math.abs(bz)<19) continue;
+    if(houseSpots.some(h=>Math.hypot(h.x-bx,h.z-bz)<24)) continue;
+    houseSpots.push({x:bx,z:bz,type:(houseSpots.length%2?'hack':'lock')});
+  }
+}
 houseSpots.forEach(buildHouse);
 
 /* ---------------------- SHOP ---------------------- */
@@ -575,17 +620,7 @@ const skipList=houseSpots.map(h=>({x:h.x,z:h.z,r:24}));
 skipList.push({x:shopPos.x,z:shopPos.z,r:16});
 skipList.push({x:-4,z:34,r:11});
 
-for(let x=-112;x<=112;x+=28){
-  for(let z=-112;z<=112;z+=28){
-    if(Math.abs(x)<19||Math.abs(z)<19) continue;
-    if(skipList.some(s=>Math.hypot(s.x-x,s.z-z)<s.r)) continue;
-    const w=10+Math.random()*4,d=10+Math.random()*4;
-    const h=7+Math.random()*13;
-    const col=cityPalette[Math.floor(Math.random()*cityPalette.length)];
-    makeBuilding(x,z,w,d,h,col);
-    if(Math.random()<0.4) pineTree(x+w/2+2.6,z+d/2+2.6,0.8);
-  }
-}
+// All city plots are represented by the robbable homes built above.
 
 /* ---------------------- OUTER FOREST ---------------------- */
 const forestDots=[];
@@ -861,8 +896,11 @@ function drawMinimap(){
   houseSpots.forEach((hs,idx)=>{
     const remaining=props.some(p=>p.houseIndex===idx&&!p.stolen);
     const q=toMap(hs.x,hs.z);
-    ctx.fillStyle=remaining?'#ffca3a':'#6e7780';
-    ctx.fillRect(q[0]-4,q[1]-4,8,8);
+    ctx.fillStyle=remaining?'#6df28b':'#557b61';
+    // compact house glyph: roof + body, green while loot remains
+    ctx.beginPath();ctx.moveTo(q[0],q[1]-5);ctx.lineTo(q[0]+5,q[1]-1);ctx.lineTo(q[0]-5,q[1]-1);ctx.closePath();ctx.fill();
+    ctx.fillRect(q[0]-4,q[1]-1,8,6);
+    ctx.fillStyle='#183525';ctx.fillRect(q[0]-1,q[1]+1,2,4);
   });
 
   const s=toMap(shopPos.x,shopPos.z);
@@ -1042,6 +1080,8 @@ function doInteract(){
   if(inCar||busted) return;
   actionAnim=1;
   if(nearShop()){ sellAllLoot(); return; }
+  const win=houseSpots.find(h=>h.window&&Math.hypot(player.x-h.window.x,player.z-h.window.z)<2.8);
+  if(win&&player.vy>0.2){ say('Climbing through the window!'); return; }
   const d=findNearestDoor();
   if(d){ openBreach(d); return; }
   const p=findNearestProp();
@@ -1306,6 +1346,19 @@ function animate(){
   const wantTrunk=trunkOpen?1:0;
   carState.trunkOpen+=(wantTrunk-carState.trunkOpen)*Math.min(1,dt*7);
   trunkPivot.rotation.x=-carState.trunkOpen*1.15;
+
+  /* ---- residents stroll indoors and pause to cook ---- */
+  for(const n of residents){
+    const t=elapsed+n.phase;
+    const cycle=(t%18);
+    n.cook=cycle>10;
+    const tx=n.cook?n.homeX-3.7:n.homeX+Math.cos(t*0.42)*2.0;
+    const tz=n.cook?n.homeZ+3.4:n.homeZ+Math.sin(t*0.42)*2.0;
+    n.mesh.position.x+=(tx-n.mesh.position.x)*Math.min(1,dt*1.5);
+    n.mesh.position.z+=(tz-n.mesh.position.z)*Math.min(1,dt*1.5);
+    n.mesh.rotation.y=n.cook?Math.PI*0.5:Math.atan2(tx-n.mesh.position.x,tz-n.mesh.position.z);
+    n.mesh.rotation.x=n.cook?Math.sin(t*7)*0.035:0;
+  }
 
   /* ---- bodyguards ---- */
   for(const g of guards){

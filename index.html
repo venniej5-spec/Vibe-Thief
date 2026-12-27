@@ -32,6 +32,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #accelerate{right:18px;bottom:112px;width:72px;height:72px;background:#075b43ee}
 #brake{right:25px;bottom:30px;width:58px;height:58px;background:#6b2020ee;font-size:12px}
 body.driving #carControls{display:block}
+body.driving #carControls.touch-off{display:none}
+@media (hover:hover) and (pointer:fine){#carControls{display:none!important}}
 body.driving #joy{display:none}
 #settingsModal .panel{width:360px}
 .setting-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #ffffff22;font-size:13px}
@@ -1011,7 +1013,7 @@ const settingsModal=document.querySelector('#settingsModal');
 document.querySelector('#settingsBtn').onclick=()=>toggleModal(settingsModal);
 document.querySelector('#closeSettings').onclick=()=>toggleModal(settingsModal,false);
 document.querySelector('#mouseSteering').onchange=e=>{mouseSteeringEnabled=e.target.checked;};
-document.querySelector('#touchDriving').onchange=e=>{touchDrivingEnabled=e.target.checked;document.querySelector('#carControls').style.display=touchDrivingEnabled?'block':'none';};
+document.querySelector('#touchDriving').onchange=e=>{touchDrivingEnabled=e.target.checked;document.querySelector('#carControls').classList.toggle('touch-off',!touchDrivingEnabled);};
 function holdControl(el,down,up){
  const start=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);down();};
  const end=e=>{e.preventDefault();up();};

@@ -142,6 +142,7 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
 const fatalEl=document.querySelector('#fatal');
 function showFatal(msg){fatalEl.style.display='block';fatalEl.textContent='Error:\n'+msg;}
@@ -492,28 +493,29 @@ for(let i=0;i<90;i++){
 const BLACK=0x0d0f12,GLASS=0x121a22,TRIM=0x1a1e22,CHROME=0xb9c2c9;
 const car=new THREE.Group();car.position.set(-4,0,34);scene.add(car);
 const carState={speed:0,yaw:0,steer:0,spin:0,trunkOpen:0};
+const carVisual=new THREE.Group();car.add(carVisual);
 
-box(1.86,0.62,3.40,BLACK,0,0.57,-0.60,car);
-box(1.80,0.10,1.70,BLACK,0,0.90,-1.40,car);
-box(1.62,0.50,2.10,GLASS,0,1.12,-0.55,car);
-box(1.58,0.10,1.90,BLACK,0,1.40,-0.55,car);
-box(1.70,0.06,0.66,0x1c2228,0,0.89,0.82,car);
+box(1.86,0.62,3.40,BLACK,0,0.57,-0.60,carVisual);
+box(1.80,0.10,1.70,BLACK,0,0.90,-1.40,carVisual);
+box(1.62,0.50,2.10,GLASS,0,1.12,-0.55,carVisual);
+box(1.58,0.10,1.90,BLACK,0,1.40,-0.55,carVisual);
+box(1.70,0.06,0.66,0x1c2228,0,0.89,0.82,carVisual);
 for(const px of [-0.80,0.80]){
-  box(0.09,0.52,0.09,BLACK,px,1.12,-1.56,car);
-  box(0.09,0.52,0.09,BLACK,px,1.12,0.46,car);
+  box(0.09,0.52,0.09,BLACK,px,1.12,-1.56,carVisual);
+  box(0.09,0.52,0.09,BLACK,px,1.12,0.46,carVisual);
 }
 
 /* trunk: real open bin so the cavity is visible */
-box(1.86,0.08,1.20,0x141a1f,0,0.37,1.70,car);
-box(0.14,0.50,1.20,BLACK,-0.86,0.66,1.70,car);
-box(0.14,0.50,1.20,BLACK, 0.86,0.66,1.70,car);
-box(1.86,0.50,0.14,BLACK,0,0.66,1.17,car);
-box(1.86,0.50,0.14,BLACK,0,0.66,2.23,car);
+box(1.86,0.08,1.20,0x141a1f,0,0.37,1.70,carVisual);
+box(0.14,0.50,1.20,BLACK,-0.86,0.66,1.70,carVisual);
+box(0.14,0.50,1.20,BLACK, 0.86,0.66,1.70,carVisual);
+box(1.86,0.50,0.14,BLACK,0,0.66,1.17,carVisual);
+box(1.86,0.50,0.14,BLACK,0,0.66,2.23,carVisual);
 
 const wheels=[];
 const tireMat=mat(0x121417),rimMat=mat(0x8f9aa3),spokeMat=mat(0x5e686f);
 for(const wd of [[-0.86,-1.42,true],[0.86,-1.42,true],[-0.86,1.46,false],[0.86,1.46,false]]){
-  const steerG=new THREE.Group();steerG.position.set(wd[0],0.40,wd[1]);car.add(steerG);
+  const steerG=new THREE.Group();steerG.position.set(wd[0],0.40,wd[1]);carVisual.add(steerG);
   const spinG=new THREE.Group();steerG.add(spinG);
   const tire=new THREE.Mesh(new THREE.CylinderGeometry(0.40,0.40,0.28,16),tireMat);
   tire.rotation.z=Math.PI/2;spinG.add(tire);
@@ -526,15 +528,15 @@ for(const wd of [[-0.86,-1.42,true],[0.86,-1.42,true],[-0.86,1.46,false],[0.86,1
   wheels.push({steerG,spinG,front:wd[2]});
 }
 
-box(1.06,0.28,0.10,0x0a0c0e,0,0.55,-2.30,car);
-box(0.40,0.16,0.10,0xd9e7f2,-0.60,0.70,-2.28,car);
-box(0.40,0.16,0.10,0xd9e7f2, 0.60,0.70,-2.28,car);
-box(1.86,0.20,0.18,TRIM,0,0.34,-2.26,car);
-box(1.86,0.20,0.18,TRIM,0,0.34,2.26,car);
-box(0.42,0.16,0.10,0xb5261b,-0.62,0.74,2.30,car);
-box(0.42,0.16,0.10,0xb5261b, 0.62,0.74,2.30,car);
-box(0.14,0.09,0.18,TRIM,-0.96,0.99,-0.55,car);
-box(0.14,0.09,0.18,TRIM, 0.96,0.99,-0.55,car);
+box(1.06,0.28,0.10,0x0a0c0e,0,0.55,-2.30,carVisual);
+box(0.40,0.16,0.10,0xd9e7f2,-0.60,0.70,-2.28,carVisual);
+box(0.40,0.16,0.10,0xd9e7f2, 0.60,0.70,-2.28,carVisual);
+box(1.86,0.20,0.18,TRIM,0,0.34,-2.26,carVisual);
+box(1.86,0.20,0.18,TRIM,0,0.34,2.26,carVisual);
+box(0.42,0.16,0.10,0xb5261b,-0.62,0.74,2.30,carVisual);
+box(0.42,0.16,0.10,0xb5261b, 0.62,0.74,2.30,carVisual);
+box(0.14,0.09,0.18,TRIM,-0.96,0.99,-0.55,carVisual);
+box(0.14,0.09,0.18,TRIM, 0.96,0.99,-0.55,carVisual);
 
 const ring=new THREE.Mesh(new THREE.TorusGeometry(0.12,0.022,6,18),mat(CHROME));
 ring.position.set(0,0.55,-2.33);car.add(ring);
@@ -550,6 +552,45 @@ box(1.74,0.08,1.00,BLACK,0,0,0.50,trunkPivot);
 box(1.30,0.04,0.70,0x1c2228,0,0.05,0.50,trunkPivot);
 
 const trunkVisuals=new THREE.Group();trunkVisuals.position.set(0,0.42,1.70);car.add(trunkVisuals);
+
+/* Load the uploaded muscle-car model. The old lightweight car stays as a
+   fallback until the GLB is present in the published site root. */
+const muscleCarLoader=new GLTFLoader();
+muscleCarLoader.load('./ImageToStl.com_MUSCLE_CAR.glb',(gltf)=>{
+  const modelRoot=gltf.scene;
+  modelRoot.scale.setScalar(0.68);
+  modelRoot.rotation.y=Math.PI; // point the model's nose toward the driving direction (-Z)
+  car.add(modelRoot);
+  car.updateMatrixWorld(true);
+  modelRoot.updateMatrixWorld(true);
+
+  const modelWheelNames=['WheelLF','WheelRF','WheelLB','WheelRB'];
+  for(const name of modelWheelNames){
+    const wheelMesh=modelRoot.getObjectByName(name);
+    if(!wheelMesh) continue;
+    const worldPos=wheelMesh.getWorldPosition(new THREE.Vector3());
+    const localPos=car.worldToLocal(worldPos.clone());
+    const worldQuat=wheelMesh.getWorldQuaternion(new THREE.Quaternion());
+    const worldScale=wheelMesh.getWorldScale(new THREE.Vector3());
+    if(wheelMesh.parent) wheelMesh.parent.remove(wheelMesh);
+
+    const steerG=new THREE.Group();
+    steerG.position.copy(localPos);
+    car.add(steerG);
+    const spinG=new THREE.Group();
+    steerG.add(spinG);
+    spinG.add(wheelMesh);
+    wheelMesh.position.set(0,0,0);
+    wheelMesh.quaternion.copy(worldQuat);
+    wheelMesh.scale.copy(worldScale);
+    wheels.push({steerG,spinG,front:name==='WheelLF'||name==='WheelRF'});
+  }
+  carVisual.visible=false;
+  say('Muscle car loaded — drive with WASD / joystick.');
+},undefined,(err)=>{
+  console.warn('Muscle car GLB not found; using the built-in fallback car.',err);
+});
+
 
 /* ============================ HAND + GUN ============================ */
 const handRig=new THREE.Group();

@@ -539,8 +539,8 @@ box(0.14,0.09,0.18,TRIM,-0.96,0.99,-0.55,carVisual);
 box(0.14,0.09,0.18,TRIM, 0.96,0.99,-0.55,carVisual);
 
 const ring=new THREE.Mesh(new THREE.TorusGeometry(0.12,0.022,6,18),mat(CHROME));
-ring.position.set(0,0.55,-2.33);car.add(ring);
-const starG=new THREE.Group();starG.position.set(0,0.55,-2.33);car.add(starG);
+ring.position.set(0,0.55,-2.33);carVisual.add(ring);
+const starG=new THREE.Group();starG.position.set(0,0.55,-2.33);carVisual.add(starG);
 for(let i=0;i<3;i++){
   const arm=new THREE.Group();arm.rotation.z=i*Math.PI*2/3;
   const spoke=new THREE.Mesh(new THREE.BoxGeometry(0.022,0.13,0.02),mat(CHROME));

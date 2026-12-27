@@ -564,7 +564,7 @@ const trunkVisuals=new THREE.Group();trunkVisuals.position.set(0,0.42,1.70);car.
 /* Load the uploaded muscle-car model. The old lightweight car stays as a
    fallback until the GLB is present in the published site root. */
 const muscleCarLoader=new GLTFLoader();
-muscleCarLoader.load('./ImageToStl.com_MUSCLE_CAR.glb',(gltf)=>{
+muscleCarLoader.load('./car.glb',(gltf)=>{
   const modelRoot=gltf.scene;
   modelRoot.scale.setScalar(0.68);
   modelRoot.rotation.y=Math.PI; // point the model's nose toward the driving direction (-Z)

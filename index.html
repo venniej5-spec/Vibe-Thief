@@ -951,7 +951,13 @@ function finishBreach(ok){
   } else {
     if(activeDoor.type==='lock') lockpicks=Math.max(0,lockpicks-1); else hackers=Math.max(0,hackers-1);
     alertLevel=Math.min(100,alertLevel+28);
-    say('Breach failed — alarm triggered!');
+    const failedType=activeDoor.type==='lock'?'LOCKPICK FAILED':'HACK FAILED';
+    say('Breach failed — you have been busted!');
+    activeDoor=null;
+    breachModal.classList.remove('open');
+    syncUI();
+    triggerBusted(failedType+' — the security system caught you.');
+    return;
   }
   activeDoor=null;
   breachModal.classList.remove('open');
@@ -988,7 +994,7 @@ function shootGun(){
     if(dist<17){
       const dot=(fwd.x*dx+fwd.z*dz)/(dist||1);
       if(dot>0.2){
-        g.knockedOut=true; g.koTimer=16; g.mesh.rotation.x=-1.45;
+        g.knockedOut=true; g.koTimer=60; g.mesh.rotation.x=-1.45;
         say('Bodyguard down!');
         break;
       }
@@ -1313,11 +1319,11 @@ function animate(){
     const dist=Math.hypot(player.x-g.mesh.position.x,player.z-g.mesh.position.z);
     if(!inCar&&dist<(sneaking?3.4:7.0)){
       alertLevel=Math.min(100,alertLevel+22*dt);
-      if(dist<1.9&&alertLevel>=65) triggerBusted('A bodyguard caught you and called the police.');
+      if(dist<1.9&&alertLevel>=65){ alertLevel=Math.min(100,alertLevel+8*dt); say('Security is closing in! Hide or escape.'); }
     }
   }
 
-  if(alertLevel>=100&&!busted) triggerBusted('Police alert reached 100% — units arrested you.');
+  if(alertLevel>=100&&!busted){ alertLevel=65; say('Police are searching the area — stay hidden!'); }
   alertLevel=Math.max(0,alertLevel-1.5*dt);
 
   /* ---- hand / gun animation ---- */

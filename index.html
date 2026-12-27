@@ -486,12 +486,61 @@ function buildHouse(hs,idx){
   const doorCol=addCollider(hs.x,hs.z+D/2,2.45,0.55);
   doors.push({id:idx+1,type:hs.type,x:hs.x,z:hs.z+D/2,unlocked:false,pivot,collider:doorCol});
 
+  /* --- furnished modern interior --- */
+  const rug=box(6.6,0.035,5.8,0x344957,0,0.22,-0.25,g);
+  rug.material=mat(0x344957);
+  box(3.5,0.12,0.08,0xb49a70,-2.7,0.30,-3.0,g);
+  // Living room sofa with cushions
+  box(3.0,0.62,0.92,0x344d5b,-2.55,0.55,-1.0,g);
+  box(3.0,0.75,0.28,0x263c49,-2.55,1.02,-1.38,g);
+  for(const sx of [-3.65,-2.55,-1.45]) box(0.92,0.38,0.68,0x587180,sx,0.94,-0.98,g);
+  box(1.55,0.18,0.85,0x6b5038,1.6,0.58,-0.95,g);
+  for(const lx of [1.0,2.2]) box(0.10,0.10,0.10,0xd6b46a,lx,0.72,-0.95,g);
+  // TV cabinet and television
+  box(2.8,0.58,0.48,0x594331,0,0.48,-4.55,g);
+  box(2.1,1.25,0.14,0x101820,0,1.45,-4.55,g);
+  box(1.92,1.07,0.035,0x254b60,0,1.47,-4.46,g);
+  // Bedroom: bed, mattress, pillows and bedside table
+  box(3.1,0.48,3.4,0x644b39,2.85,0.42,2.2,g);
+  box(2.95,0.28,3.2,0xd8d6ce,2.85,0.78,2.2,g);
+  box(1.0,0.18,0.62,0xf0eee7,2.05,0.98,3.15,g);
+  box(1.0,0.18,0.62,0xf0eee7,3.55,0.98,3.15,g);
+  box(0.75,0.72,0.72,0x654a35,4.15,0.42,0.15,g);
+  box(0.34,0.10,0.34,0xd9bd72,4.15,0.84,0.15,g);
+  // Kitchen counter, cupboards and sink
+  box(3.0,0.82,0.78,0x8b8d8a,-3.75,0.56,3.45,g);
+  box(3.1,0.12,0.84,0x343d43,-3.75,1.02,3.45,g);
+  box(1.25,0.10,0.42,0x9aa8ad,-4.15,1.10,3.42,g);
+  box(0.9,0.9,0.18,0x6b777c,-3.0,1.62,-4.45,g);
+  box(0.9,0.9,0.18,0x6b777c,-4.0,1.62,-4.45,g);
+  // Ceiling lights and framed wall art
+  box(0.55,0.08,0.55,0xffe2a1,0,4.05,0,g);
+  box(1.0,0.85,0.08,0x6e8d9a,4.68,2.15,-1.8,g);
+  box(0.82,0.67,0.04,0x253e4a,4.68,2.15,-1.74,g);
+  // A compact office desk for the laptop
+  box(2.2,0.14,0.9,0x755438,2.9,0.95,-3.35,g);
+  for(const dx of [-0.9,0.9]) box(0.12,0.9,0.12,0x3d4144,2.9+dx,0.48,-3.35,g);
+  box(0.48,0.42,0.46,0x30383d,2.9,0.34,-2.25,g);
+  box(0.52,0.08,0.52,0x22282c,2.9,0.58,-2.25,g);
+
   /* --- loot on tables --- */
   for(let k=0;k<2;k++){
     const L=lootCatalog[(idx+k)%lootCatalog.length];
     const wx=hs.x+(k===0?-2.6:2.6),wz=hs.z-2.8;
     box(0.95,0.55,0.80,0x4a3c2e,wx,0.30,wz,g);
-    const pm=box(0.80,0.50,0.55,L[5],wx,0.62,wz);
+    let pm;
+    if(L[0]==='laptop'){
+      pm=new THREE.Group();pm.position.set(wx,0.60,wz);scene.add(pm);
+      box(0.82,0.055,0.58,0x252b31,0,0,0,pm);
+      box(0.72,0.035,0.48,0x89949b,0,0.035,0,pm);
+      box(0.70,0.48,0.045,0x20272e,0,0.27,-0.27,pm);
+      box(0.62,0.39,0.012,0x2784a1,0,0.28,-0.242,pm);
+      box(0.26,0.018,0.10,0xc4cbd0,0,0.065,0.12,pm);
+      for(let row=0;row<3;row++) for(let col=0;col<8;col++)
+        box(0.055,0.012,0.045,0x3e474e,-0.29+col*0.083,0.059,-0.13+row*0.075,pm);
+    }else{
+      pm=box(0.80,0.50,0.55,L[5],wx,0.62,wz);
+    }
     props.push({id:L[0]+'_'+idx+'_'+k,houseIndex:idx,name:L[1],icon:L[2],value:L[3],weight:L[4],mesh:pm,stolen:false,wx,wz});
   }
 

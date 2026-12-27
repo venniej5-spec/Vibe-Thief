@@ -460,17 +460,18 @@ function makeGuard(i){
 function buildHouse(hs,idx){
   const g=new THREE.Group();g.position.set(hs.x,0,hs.z);scene.add(g);
   const W=18,D=18,H=6.6,T=0.55;
+  const wallColor=[0xd7c5ad,0xa8c6d8,0xc8a7bf,0xb8c9a4,0xe0b58c,0xaaa9d2][idx%6];
 
   box(W,0.28,D,0x6a5140,0,0.06,0,g);
-  box(W,H,T,0x9e9589,0,H/2,-D/2,g);addCollider(hs.x,hs.z-D/2,W,T);
+  box(W,H,T,wallColor,0,H/2,-D/2,g);addCollider(hs.x,hs.z-D/2,W,T);
   // Left wall has a low window opening wide enough to climb through.
   const winGap=2.35,wallSide=(D-winGap)/2;
-  box(T,H,wallSide,0x9e9589,-W/2,H/2,-(winGap/2+wallSide/2),g);
+  box(T,H,wallSide,wallColor,-W/2,H/2,-(winGap/2+wallSide/2),g);
   addCollider(hs.x-W/2,hs.z-(winGap/2+wallSide/2),T,wallSide);
-  box(T,H,wallSide,0x9e9589,-W/2,H/2,(winGap/2+wallSide/2),g);
+  box(T,H,wallSide,wallColor,-W/2,H/2,(winGap/2+wallSide/2),g);
   addCollider(hs.x-W/2,hs.z+(winGap/2+wallSide/2),T,wallSide);
-  box(T,H-2.05,winGap,0x9e9589,-W/2,H/2+1.025,0,g);
-  box(T,0.32,winGap,0x9e9589,-W/2,2.2,0,g);
+  box(T,H-2.05,winGap,wallColor,-W/2,H/2+1.025,0,g);
+  box(T,0.32,winGap,wallColor,-W/2,2.2,0,g);
   // Window frame and sill; open centre is the climb-through route.
   box(0.14,0.12,winGap,0x3b4148,-W/2-0.12,1.05,0,g);
   box(0.14,0.12,winGap,0x3b4148,-W/2-0.12,2.12,0,g);
@@ -479,9 +480,9 @@ function buildHouse(hs,idx){
   hs.window={x:hs.x-W/2-0.8,z:hs.z};
 
   const gap=2.5,sideW=(W-gap)/2;
-  box(sideW,H,T,0x9e9589,-(gap/2+sideW/2),H/2,D/2,g);addCollider(hs.x-(gap/2+sideW/2),hs.z+D/2,sideW,T);
-  box(sideW,H,T,0x9e9589, (gap/2+sideW/2),H/2,D/2,g);addCollider(hs.x+(gap/2+sideW/2),hs.z+D/2,sideW,T);
-  box(gap,H-2.7,T,0x9e9589,0,2.7+(H-2.7)/2,D/2,g);
+  box(sideW,H,T,wallColor,-(gap/2+sideW/2),H/2,D/2,g);addCollider(hs.x-(gap/2+sideW/2),hs.z+D/2,sideW,T);
+  box(sideW,H,T,wallColor, (gap/2+sideW/2),H/2,D/2,g);addCollider(hs.x+(gap/2+sideW/2),hs.z+D/2,sideW,T);
+  box(gap,H-2.7,T,wallColor,0,2.7+(H-2.7)/2,D/2,g);
 
   box(W+0.7,0.32,D+0.7,0x393d42,0,H+0.16,0,g);
   box(W-3,0.7,D-3,0x4a5058,0,H+0.55,0,g);
@@ -1143,6 +1144,10 @@ function toggleDrive(){
     document.body.classList.remove('driving');
     touchSteer=0;touchThrottle=0;mouseSteer=0;
   } else if(nearCar()){
+    if(carriedProp){
+      if(trunkItems.length<TRUNK_MAX){trunkItems.push({id:carriedProp.id,name:carriedProp.name,icon:carriedProp.icon,value:carriedProp.value,weight:carriedProp.weight});carriedProp.mesh.visible=false;carriedProp=null;say('Large item loaded into the car trunk.');}
+      else{say('Trunk is full. Drop the item first.');return;}
+    }
     inCar=true;
     carState.speed=0; carState.steer=0;
     carState.yaw=car.rotation.y;

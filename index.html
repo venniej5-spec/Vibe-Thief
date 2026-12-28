@@ -9,7 +9,7 @@ import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/js
 const fatal=document.querySelector('#fatal');addEventListener('error',e=>{fatal.style.display='block';fatal.textContent=e.message});
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cc5d5);scene.fog=new THREE.Fog(0x9cc5d5,45,155);
 const camera=new THREE.PerspectiveCamera(74,innerWidth/innerHeight,.1,220);
-new GLTFLoader().load('assets/VR_Hands_Rigged.glb',g=>{g.scene.scale.set(1.65,1.65,1.65);g.scene.position.set(0,-.58,-.82);g.scene.rotation.y=Math.PI;camera.add(g.scene)},undefined,e=>console.warn('Hands model missing:',e));
+new GLTFLoader().load('ImageToStl.com_Free+Pack+-+VR+Hands+(+Rigged+).glb',g=>{g.scene.scale.set(1.65,1.65,1.65);g.scene.position.set(0,-.58,-.82);g.scene.rotation.y=Math.PI;camera.add(g.scene)},undefined,e=>console.warn('Hands model missing:',e));
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffffff,0x65705d,2));const sun=new THREE.DirectionalLight(0xfff0cf,2.1);sun.position.set(-25,45,20);scene.add(sun);
 const mat=c=>new THREE.MeshLambertMaterial({color:c});function box(w,h,d,c,x,y,z,g=scene){let m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);g.add(m);return m}

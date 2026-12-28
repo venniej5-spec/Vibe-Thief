@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101820">
 <title>VIBE THIEF 3D</title>
 <style>
@@ -16,7 +19,7 @@ canvas{display:block;position:fixed;inset:0;width:100vw;height:100dvh;cursor:cro
 #cross.hit{transform:translate(-50%,-50%) scale(1.9);border-color:#ffcf5c}
 #joy{position:absolute;left:20px;bottom:28px;width:94px;height:94px;border:1.5px solid #ffffff66;background:#15243266;border-radius:50%;pointer-events:auto;touch-action:none}
 #nub{position:absolute;left:28px;top:28px;width:36px;height:36px;background:#42dfffcc;border:2px solid #fff;border-radius:50%}
-#fullscreenBtn{position:absolute;right:14px;top:118px;z-index:8;width:38px;height:38px;min-width:0;padding:0;border:1px solid #ffffff55;border-radius:11px;background:#102536bb;color:#fff;font-size:23px;pointer-events:auto;touch-action:manipulation}
+#fullscreenBtn{position:absolute;right:14px;top:268px;z-index:8;width:38px;height:38px;min-width:0;padding:0;border:1px solid #ffffff55;border-radius:11px;background:#102536bb;color:#fff;font-size:23px;pointer-events:auto;touch-action:manipulation}
 :fullscreen, :fullscreen body{width:100%;height:100%;background:#101820}
 body.game-fullscreen{position:fixed;inset:0;width:100vw;height:100dvh;overflow:hidden}
 #quickBar{position:absolute;right:14px;bottom:30px;display:flex;gap:7px;align-items:center;pointer-events:auto}
@@ -50,12 +53,19 @@ button:disabled{opacity:.4;cursor:not-allowed}
 body.driving #carControls{display:block}
 body.driving #carControls.touch-off{display:none}
 @media (hover:hover) and (pointer:fine){#carControls{display:none!important}}
-body.driving #joy{display:none}\nbody.driving #hotbar{display:none}\nbody.driving #action{display:none}\nbody.driving #quickBar{bottom:26px}\nbody.driving #buttons{bottom:78px}\nbody:not(.driving) #carControls{display:none}\nbody.actions-open #menuToggle{background:#45dfff;color:#10202b}\n@media(max-width:600px){#fullscreenBtn{top:108px;right:12px;width:36px;height:36px}#minimap{width:88px;height:88px;top:12px;right:12px}#hotbar{left:9px;top:34%;gap:4px;padding:4px}.slot{width:34px;height:34px;font-size:16px}body.driving #minimap{opacity:.58}}
+body.driving #joy{display:none}
+body.driving #hotbar{display:none}
+body.driving #action{display:none}
+body.driving #quickBar{bottom:26px}
+body.driving #buttons{bottom:78px}
+body:not(.driving) #carControls{display:none}
+body.actions-open #menuToggle{background:#45dfff;color:#10202b}
+@media(max-width:600px){#fullscreenBtn{top:176px;right:12px;width:36px;height:36px}#minimap{width:150px;height:150px;top:12px;right:12px}#hotbar{left:9px;top:34%;gap:4px;padding:4px}.slot{width:34px;height:34px;font-size:16px}body.driving #minimap{opacity:.85}}
 #settingsModal .panel{width:360px}
 .setting-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #ffffff22;font-size:13px}
 .setting-line input{width:20px;height:20px;accent-color:#45e2ff}
 @media(max-width:600px){#carControls button{width:58px;height:58px;font-size:19px}#steerLeft{left:12px;bottom:24px}#steerRight{left:78px;bottom:24px}#accelerate{right:12px;bottom:92px;width:66px;height:66px}#brake{right:16px;bottom:20px;width:54px;height:54px}}
-#minimap{position:absolute;right:14px;top:14px;width:104px;height:104px;border:1px solid #65e7ff88;border-radius:14px;background:#11191ecc;box-shadow:0 4px 14px #0005;opacity:.82}
+#minimap{position:absolute;right:14px;top:14px;width:240px;height:240px;border:2px solid #65e7ffaa;border-radius:16px;background:#11191ecc;box-shadow:0 4px 18px #0008;opacity:.92;pointer-events:auto;cursor:pointer}
 #look{position:absolute;right:0;top:0;width:58%;height:70%;pointer-events:auto;touch-action:none}
 #footer{position:absolute;bottom:5px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffaa;white-space:nowrap}
 #hotbar{position:absolute;left:12px;top:36%;transform:none;display:flex;flex-direction:column;gap:5px;padding:5px;background:#101a24a8;border:1px solid #ffffff24;border-radius:14px;pointer-events:auto}
@@ -102,6 +112,7 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
  </div>
  <div id="buttons">
    <button id="shootBtn">SHOOT</button>
+   <button id="bombBtn">STICKY BOMB</button>
    <button id="trunkBtn">TRUNK</button>
    <button id="trunkGrab" disabled>TRUNK GRAB</button>
    <button id="trunkDrop" disabled>TRUNK DROP</button>
@@ -117,9 +128,9 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
    <button id="accelerate" aria-label="Accelerate">▲</button>
    <button id="brake" aria-label="Brake and reverse">BRAKE</button>
  </div>
- <canvas id="minimap" width="164" height="164"></canvas>
+ <canvas id="minimap" width="480" height="480"></canvas>
  <div id="hotbar"></div>
- <div id="footer">WASD: MOVE/DRIVE · F: CAR · E: STEAL/BREACH · G: SHOOT · B: TOOLS · I: BAG · X: TRUNK</div>
+ <div id="footer">WASD: MOVE/DRIVE · F: CAR · E: STEAL/BREACH · G: SHOOT · C: BOMB · B: TOOLS · I: BAG · X: TRUNK</div>
 </div>
 
 <div id="invModal" class="modal" aria-hidden="true">
@@ -144,7 +155,7 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
   <div class="panel-hdr"><span>CONTROL SETTINGS</span><button id="closeSettings" style="min-width:auto;padding:4px 10px">X</button></div>
   <div class="setting-line"><span>Mouse steering (TV / PC)</span><input id="mouseSteering" type="checkbox" checked></div>
   <div class="setting-line"><span>Touch driving controls</span><input id="touchDriving" type="checkbox" checked></div>
-  <p style="font-size:11px;color:#b8c8d2">TV / PC: WASD or arrow keys to drive. Move the mouse left/right to steer. Click the game to capture the mouse. Phone: use ◀ ▶ to steer, ▲ to accelerate and BRAKE to slow down / reverse.</p>
+  <p style="font-size:11px;color:#b8c8d2">TV / PC: WASD or arrow keys to drive. Move the mouse left/right to steer. The car drives itself at cruise speed; hold ▲ / W to go faster (max 60) and let go to coast back down. BRAKE / S slows and reverses. Phone: ◀ ▶ steer, ▲ gas, BRAKE slow down.</p>
  </div>
 </div>
 <div id="shopModal" class="modal" aria-hidden="true">
@@ -157,6 +168,19 @@ table.stolen-table tfoot td{background:#111519;font-weight:800;color:#45e2ff}
       <button id="buyGun">PISTOL + 6 AMMO ($180)</button>
       <button id="buyAmmo">+6 AMMO ($50)</button>
     </div>
+  </div>
+</div>
+
+<div id="gunModal" class="modal" aria-hidden="true">
+  <div class="panel">
+    <div class="panel-hdr"><span>WEAPON STORE</span><button id="closeGun" style="min-width:auto;padding:4px 10px">X</button></div>
+    <div id="gunCash" style="font-size:12px;color:#ff6b6b;margin-bottom:8px">Cash: $500</div>
+    <div class="row-actions">
+      <button id="buyPistol">PISTOL + 6 AMMO ($180)</button>
+      <button id="buyAmmoW">+6 AMMO ($50)</button>
+      <button id="buyBomb">STICKY BOMB ($120)</button>
+    </div>
+    <p style="font-size:11px;color:#b8c8d2">Walk to a locked house door and press C (or the STICKY BOMB button) to stick a bomb on it. After 3 seconds it blows the door open and takes out anyone standing near it.</p>
   </div>
 </div>
 
@@ -216,20 +240,32 @@ const camera=new THREE.PerspectiveCamera(70,Math.max(1,innerWidth)/Math.max(1,in
 camera.rotation.order='YXZ';
 scene.add(camera);
 
-const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();showFatal('WebGL context lost.');});
 renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0xeaf2f8,0x4b5349,1.6));
-const sun=new THREE.DirectionalLight(0xfff1d6,1.45);sun.position.set(-45,70,35);scene.add(sun);
-const fillLight=new THREE.DirectionalLight(0xffffff,0.28);fillLight.position.set(30,25,-40);scene.add(fillLight);
+const hemi=new THREE.HemisphereLight(0xeaf2f8,0x4b5349,1.15);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1d6,2.3);
+sun.position.set(-45,70,35);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-55;sun.shadow.camera.right=55;
+sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;
+sun.shadow.camera.near=1;sun.shadow.camera.far=220;
+sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.04;
+scene.add(sun);scene.add(sun.target);
+const fillLight=new THREE.DirectionalLight(0xbcd4ff,0.35);fillLight.position.set(30,25,-40);scene.add(fillLight);
 
 /* ============================ HELPERS ============================ */
 const matCache={};
-function mat(c){ if(!matCache[c]) matCache[c]=new THREE.MeshLambertMaterial({color:c}); return matCache[c]; }
+function mat(c){ if(!matCache[c]) matCache[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0.05}); return matCache[c]; }
 
 function grainTex(baseHex,repX,repY,grain){
   grain=grain||3000;
@@ -273,7 +309,7 @@ function facadeBase(colorHex){
   if(facadeBaseCache[colorHex]) return facadeBaseCache[colorHex];
   const S=128,c=document.createElement('canvas');c.width=c.height=S;
   const ctx=c.getContext('2d');
-  ctx.fillStyle=colorHex;ctx.fillRect(0,0,S,S);
+  ctx.fillStyle='#'+colorHex.toString(16).padStart(6,'0');ctx.fillRect(0,0,S,S);
   for(let i=0;i<700;i++){
     ctx.fillStyle='rgba(0,0,0,'+(Math.random()*0.06).toFixed(3)+')';
     ctx.fillRect(Math.random()*S,Math.random()*S,2,2);
@@ -302,7 +338,7 @@ function facadeMat(colorHex,w,h){
   if(facadeMatCache.has(key)) return facadeMatCache.get(key);
   const t=facadeBase(colorHex).clone();
   t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
-  const m=new THREE.MeshLambertMaterial({map:t});
+  const m=new THREE.MeshStandardMaterial({map:t,roughness:0.85,metalness:0.05});
   facadeMatCache.set(key,m);
   return m;
 }
@@ -332,21 +368,21 @@ function box(w,h,d,c,x,y,z,group){
 /* ============================ WORLD ============================ */
 const MAP_LIMIT=192;
 
-const grassMat=new THREE.MeshLambertMaterial({map:grainTex('#4a5d47',26,26,5000)});
+const grassMat=new THREE.MeshStandardMaterial({map:grainTex('#4a5d47',26,26,5000),roughness:0.95,metalness:0});
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(520,520),grassMat);
 ground.rotation.x=-Math.PI/2;ground.position.y=0;scene.add(ground);
 
-const roadNSMat=new THREE.MeshLambertMaterial({map:roadTex(false)});
+const roadNSMat=new THREE.MeshStandardMaterial({map:roadTex(false),roughness:0.9,metalness:0});
 roadNSMat.map.repeat.set(1,42);
 const roadNS=new THREE.Mesh(new THREE.PlaneGeometry(15,420),roadNSMat);
 roadNS.rotation.x=-Math.PI/2;roadNS.position.y=0.03;scene.add(roadNS);
 
-const roadEWMat=new THREE.MeshLambertMaterial({map:roadTex(true)});
+const roadEWMat=new THREE.MeshStandardMaterial({map:roadTex(true),roughness:0.9,metalness:0});
 roadEWMat.map.repeat.set(42,1);
 const roadEW=new THREE.Mesh(new THREE.PlaneGeometry(420,15),roadEWMat);
 roadEW.rotation.x=-Math.PI/2;roadEW.position.y=0.035;scene.add(roadEW);
 
-const dirtMat=new THREE.MeshLambertMaterial({map:grainTex('#5c4f41',30,30,6000)});
+const dirtMat=new THREE.MeshStandardMaterial({map:grainTex('#5c4f41',30,30,6000),roughness:0.95,metalness:0});
 function dirtStrip(w,d,x,z){
   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),dirtMat);
   m.rotation.x=-Math.PI/2;m.position.set(x,0.028,z);scene.add(m);
@@ -393,6 +429,20 @@ function addFacadeDoor(g,w,d){
   box(0.09,0.30,0.12,0xd8c06a,0.88,1.25,0.18,dg);
   box(3.0,0.18,1.0,0x6b7075,0,0.09,0.55,dg);
   g.add(dg);
+}
+
+/* 3D framed reflective windows */
+const windowGlassMat=new THREE.MeshStandardMaterial({color:0x3d5a73,roughness:0.12,metalness:0.6});
+function addHouseWindow(g,x,y,z,rotY,w,h){
+  const win=new THREE.Group();win.position.set(x,y,z);win.rotation.y=rotY;
+  box(w+0.26,h+0.26,0.14,0xf2efe7,0,0,0,win);          // frame
+  const glass=new THREE.Mesh(new THREE.PlaneGeometry(w,h),windowGlassMat);
+  glass.position.z=0.075;win.add(glass);                // reflective glass
+  box(0.06,h,0.05,0xf2efe7,0,0,0.10,win);               // mullions
+  box(w,0.06,0.05,0xf2efe7,0,0,0.10,win);
+  box(w+0.42,0.10,0.30,0xd9d5c9,0,-h/2-0.18,0.12,win);  // sill
+  box(w+0.42,0.12,0.22,0xbfb9ac,0,h/2+0.18,0.10,win);   // lintel
+  g.add(win);
 }
 
 function makeBuilding(x,z,w,d,h,colorHex){
@@ -510,7 +560,7 @@ function buildHouse(hs,idx){
   box(0.09,0.30,0.12,0xd8c06a,2.02,1.30,0.13,pivot);
 
   const doorCol=addCollider(hs.x,hs.z+D/2,2.45,0.55);
-  doors.push({id:idx+1,type:hs.type,x:hs.x,z:hs.z+D/2,unlocked:false,pivot,collider:doorCol});
+  doors.push({id:idx+1,type:hs.type,x:hs.x,z:hs.z+D/2,unlocked:false,pivot,collider:doorCol,bomb:null});
 
   /* --- furnished modern interior --- */
   const rug=box(6.6,0.035,5.8,0x344957,0,0.22,-0.25,g);
@@ -548,6 +598,19 @@ function buildHouse(hs,idx){
   for(const dx of [-0.9,0.9]) box(0.12,0.9,0.12,0x3d4144,2.9+dx,0.48,-3.35,g);
   box(0.48,0.42,0.46,0x30383d,2.9,0.34,-2.25,g);
   box(0.52,0.08,0.52,0x22282c,2.9,0.58,-2.25,g);
+
+  /* --- exterior 3D windows: front, back and side walls --- */
+  for(const wx of [-6.0,6.0]) addHouseWindow(g,wx,1.8,D/2+0.30,0,2.4,2.0);
+  for(const wx of [-5.2,0,5.2]) addHouseWindow(g,wx,4.9,D/2+0.30,0,2.0,1.4);
+  for(const wx of [-5.2,0,5.2]){
+    addHouseWindow(g,wx,1.8,-D/2-0.30,Math.PI,2.2,1.8);
+    addHouseWindow(g,wx,4.9,-D/2-0.30,Math.PI,2.0,1.4);
+  }
+  for(const wz of [-5.0,5.0]){
+    addHouseWindow(g,W/2+0.30,1.8,wz,Math.PI/2,2.2,1.8);
+    addHouseWindow(g,W/2+0.30,4.9,wz,Math.PI/2,2.0,1.4);
+    addHouseWindow(g,-W/2-0.30,4.9,wz,-Math.PI/2,2.0,1.4);
+  }
 
   /* --- fenced private yard with a real opening gate --- */
   const fenceMat=0x343b48,frontZ=D/2+6.0;
@@ -668,6 +731,20 @@ addNeonShop(34,-25,'NEON TECH',0xff38c9);
 addNeonShop(-30,-30,'24H FOOD',0xffb52e);
 addNeonShop(30,55,'PAWN SHOP',0x65ff9a);
 
+/* ---------------------- WEAPON STORE ---------------------- */
+const gunShopPos={x:30,z:-58};
+(function(){
+  const g=new THREE.Group();g.position.set(gunShopPos.x,0,gunShopPos.z);scene.add(g);
+  box(8,4.2,7,0x1b1f26,0,2.1,0,g);
+  box(8.5,0.35,7.5,0x0e1116,0,4.35,0,g);
+  box(2.0,2.5,0.18,0x11161d,0,1.25,3.52,g);
+  box(0.12,0.4,0.14,0xff5555,0.7,1.3,3.62,g);
+  for(const x of [-2.9,2.9]) box(1.4,1.3,0.14,0x2a1418,x,2.4,3.52,g);
+  neonSign(g,'WEAPON STORE',0xff3b3b,0,3.55,3.72,7.0);
+  const glow=new THREE.PointLight(0xff3b3b,1.4,16);glow.position.set(0,3.1,4.4);g.add(glow);
+  addCollider(gunShopPos.x,gunShopPos.z,8,7);
+})();
+
 /* Player-owned safehouse: recognizable blue-lit home near the starting car. */
 const playerHome=new THREE.Group();playerHome.position.set(-58,0,12);scene.add(playerHome);
 box(12,0.35,10,0x343b48,0,0.18,0,playerHome);
@@ -686,19 +763,59 @@ box(7,0.08,5,0x28513b,0,0.25,7.4,playerHome);
 for(let i=0;i<5;i++){const shrub=new THREE.Mesh(new THREE.IcosahedronGeometry(0.55,0),mat(0x287b54));shrub.position.set(-3+i*1.5,0.72,8.8);playerHome.add(shrub);}
 for(let i=0;i<4;i++) box(0.10,0.65,0.10,0x36dfff,-4.2+i*2.8,0.4,10.0,playerHome);
 
-/* Wet street puddles: cheap flat reflective-looking neon accents. */
-for(let i=0;i<34;i++){
-  const p=new THREE.Mesh(new THREE.CircleGeometry(0.45+Math.random()*0.85,8),new THREE.MeshBasicMaterial({color:i%2?0x17465a:0x38204a,transparent:true,opacity:0.34,depthWrite:false}));
-  p.rotation.x=-Math.PI/2;p.position.set((Math.random()-0.5)*19,0.052,(Math.random()-0.5)*260);scene.add(p);
+/* ============================ WEATHER (no rain) ============================ */
+const WEATHER_STATES=[
+  {name:'CLEAR',         sky:0x8bb7e0, fog:0xa9c6e2, near:120, far:340, sun:2.3,  sunCol:0xfff1d6, hemi:1.15, fill:0.35, clouds:0.0},
+  {name:'PARTLY CLOUDY', sky:0x93b1cc, fog:0xa6bccf, near:100, far:300, sun:1.7,  sunCol:0xfff5e4, hemi:1.15, fill:0.40, clouds:0.45},
+  {name:'CLOUDY',        sky:0x8c98a3, fog:0x98a4ae, near:80,  far:240, sun:0.85, sunCol:0xeaf0f6, hemi:1.25, fill:0.45, clouds:0.9},
+  {name:'OVERCAST',      sky:0x77828c, fog:0x828d96, near:60,  far:200, sun:0.45, sunCol:0xdfe6ec, hemi:1.30, fill:0.50, clouds:1.0},
+  {name:'FOG',           sky:0xb4bec4, fog:0xb4bec4, near:25,  far:120, sun:0.35, sunCol:0xe6ecef, hemi:1.35, fill:0.50, clouds:0.6}
+];
+const weather={
+  cur:{sky:new THREE.Color(WEATHER_STATES[0].sky),fog:new THREE.Color(WEATHER_STATES[0].fog),sunCol:new THREE.Color(WEATHER_STATES[0].sunCol),
+       near:120,far:340,sun:2.3,hemi:1.15,fill:0.35,clouds:0},
+  to:0,timer:15,name:'CLEAR'
+};
+const tmpCol=new THREE.Color();
+function cloudTexture(){
+  const S=512,c=document.createElement('canvas');c.width=c.height=S;
+  const ctx=c.getContext('2d');
+  for(let i=0;i<140;i++){
+    const x=Math.random()*S,y=Math.random()*S,r=30+Math.random()*70;
+    const g=ctx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,'rgba(255,255,255,0.30)');g.addColorStop(1,'rgba(255,255,255,0)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;
+  return t;
 }
+const cloudTex=cloudTexture();cloudTex.repeat.set(3,3);
+const cloudMat=new THREE.MeshBasicMaterial({map:cloudTex,transparent:true,opacity:0,depthWrite:false,fog:false});
+const clouds=new THREE.Mesh(new THREE.PlaneGeometry(900,900),cloudMat);
+clouds.rotation.x=Math.PI/2;clouds.position.y=95;clouds.visible=false;scene.add(clouds);
 
-/* Lightweight camera-following rain. */
-const rainCount=520,rainPositions=new Float32Array(rainCount*3);
-for(let i=0;i<rainCount;i++){rainPositions[i*3]=(Math.random()-0.5)*42;rainPositions[i*3+1]=Math.random()*24;rainPositions[i*3+2]=(Math.random()-0.5)*42;}
-const rainGeometry=new THREE.BufferGeometry();rainGeometry.setAttribute('position',new THREE.BufferAttribute(rainPositions,3));
-const rain=new THREE.Points(rainGeometry,new THREE.PointsMaterial({color:0x9bdcff,size:0.075,transparent:true,opacity:0.72}));
-scene.add(rain);
-let stormClock=0,lightningFlash=0;
+function updateWeather(dt){
+  weather.timer-=dt;
+  if(weather.timer<=0){
+    let n;do{ n=Math.floor(Math.random()*WEATHER_STATES.length); }while(n===weather.to);
+    weather.to=n;weather.timer=18+Math.random()*22;weather.name=WEATHER_STATES[n].name;
+  }
+  const T=WEATHER_STATES[weather.to],cur=weather.cur;
+  const k=1-Math.exp(-dt*0.35);            // ~4s smooth change
+  cur.sky.lerp(tmpCol.setHex(T.sky),k);
+  cur.fog.lerp(tmpCol.setHex(T.fog),k);
+  cur.sunCol.lerp(tmpCol.setHex(T.sunCol),k);
+  cur.near+=(T.near-cur.near)*k;cur.far+=(T.far-cur.far)*k;
+  cur.sun+=(T.sun-cur.sun)*k;cur.hemi+=(T.hemi-cur.hemi)*k;cur.fill+=(T.fill-cur.fill)*k;
+  cur.clouds+=(T.clouds-cur.clouds)*k;
+  scene.background.copy(cur.sky);
+  scene.fog.color.copy(cur.fog);scene.fog.near=cur.near;scene.fog.far=cur.far;
+  sun.intensity=cur.sun;sun.color.copy(cur.sunCol);
+  hemi.intensity=cur.hemi;fillLight.intensity=cur.fill;
+  cloudMat.opacity=cur.clouds*0.9;clouds.visible=cloudMat.opacity>0.02;
+  clouds.position.x=player.x;clouds.position.z=player.z;
+  cloudTex.offset.x+=dt*0.006;cloudTex.offset.y+=dt*0.002;
+}
 
 /* ---------------------- CITY GRID ---------------------- */
 const skipList=houseSpots.map(h=>({x:h.x,z:h.z,r:24}));
@@ -720,6 +837,7 @@ for(let i=0;i<90;i++){
 const BLACK=0x0d0f12,GLASS=0x121a22,TRIM=0x1a1e22,CHROME=0xb9c2c9;
 const car=new THREE.Group();car.position.set(-4,0,34);scene.add(car);
 const carState={speed:0,yaw:0,steer:0,spin:0,trunkOpen:0};
+const CAR={cruise:26,max:60,reverseMax:-8,accel:16,coast:9,brake:30};
 const carVisual=new THREE.Group();car.add(carVisual);
 
 box(1.86,0.62,3.40,BLACK,0,0.57,-0.60,carVisual);
@@ -754,7 +872,6 @@ for(const wd of [[-0.86,-1.42,true],[0.86,-1.42,true],[-0.86,1.46,false],[0.86,1
   }
   wheels.push({steerG,spinG,front:wd[2]});
 }
-
 box(1.06,0.28,0.10,0x0a0c0e,0,0.55,-2.30,carVisual);
 box(0.40,0.16,0.10,0xd9e7f2,-0.60,0.70,-2.28,carVisual);
 box(0.40,0.16,0.10,0xd9e7f2, 0.60,0.70,-2.28,carVisual);
@@ -826,7 +943,6 @@ handRig.position.set(0.34,-0.30,-0.62);
 camera.add(handRig);
 
 // First-person right arm: rounded sleeve, palm, separate fingers and thumb.
-// Soft low-poly forms replace the old rectangular wrist/hand blocks.
 const skinMat=mat(0x202a35);
 const skinLightMat=mat(0x344453);
 const nailMat=mat(0x202a35);
@@ -899,7 +1015,7 @@ muzzleLight.position.set(0,0.05,-0.36);gunGroup.add(muzzleLight);
 const player={x:0,z:34,yaw:0,pitch:0,eye:1.65,vy:0,onGround:true};
 let sneaking=false,inCar=false,busted=false;
 let trunkOpen=false;
-let cash=500,alertLevel=0,lockpicks=1,hackers=1,hasGun=false,ammo=0;
+let cash=500,alertLevel=0,lockpicks=1,hackers=1,hasGun=false,ammo=0,stickyBombs=0;
 const BAG_MAX=5,TRUNK_MAX=13;
 const bagItems=[],trunkItems=[];
 let selectedSlot=0;
@@ -942,8 +1058,9 @@ function syncUI(){
   }
   const val=[...bagItems,...trunkItems].reduce((a,b)=>a+b.value,0);
   statsEl.textContent=(inCar?'DRIVING':'ON FOOT')+' · CASH $'+cash+' · BAG '+bagItems.length+'/'+BAG_MAX+' ('+getBagWeight().toFixed(1)+'kg) · TRUNK '+trunkItems.length+'/'+TRUNK_MAX+' · LOOT $'+val;
-  alertEl.textContent='ALERT: '+(alertLevel>=70?'POLICE HUNTING':alertLevel>20?'SUSPICIOUS':'CLEAR')+' ('+Math.round(alertLevel)+'%) · PICK:'+lockpicks+' HACK:'+hackers+' AMMO:'+ammo;
+  alertEl.textContent='ALERT: '+(alertLevel>=70?'POLICE HUNTING':alertLevel>20?'SUSPICIOUS':'CLEAR')+' ('+Math.round(alertLevel)+'%) · PICK:'+lockpicks+' HACK:'+hackers+' AMMO:'+ammo+' · BOMBS:'+stickyBombs;
   shopCashEl.textContent='Cash: $'+cash;
+  const gc=document.querySelector('#gunCash'); if(gc) gc.textContent='Cash: $'+cash+' · Bombs: '+stickyBombs;
   handRig.visible=!inCar&&!busted;
   gunGroup.visible=hasGun&&!inCar&&!busted;
   trunkBtn.textContent='TRUNK: '+(trunkOpen?'OPEN':'SHUT');
@@ -956,50 +1073,101 @@ syncUI();
 
 /* ============================ MINIMAP ============================ */
 const mapCanvas=document.querySelector('#minimap'),mapCtx=mapCanvas.getContext('2d');
-const MAP_SCALE=164/440;
+const MAP_SCALE=mapCanvas.width/440;
 function toMap(wx,wz){return [(wx+220)*MAP_SCALE,(wz+220)*MAP_SCALE];}
+function AX(v){return THREE.MathUtils.clamp(v,-MAP_LIMIT,MAP_LIMIT);}
+
+let waypoint=null;
+const waypointBeacon=new THREE.Mesh(
+  new THREE.CylinderGeometry(0.45,0.45,40,10,1,true),
+  new THREE.MeshBasicMaterial({color:0xff2b2b,transparent:true,opacity:0.35,side:THREE.DoubleSide,depthWrite:false})
+);
+waypointBeacon.position.y=20;waypointBeacon.visible=false;scene.add(waypointBeacon);
+mapCanvas.addEventListener('pointerdown',e=>{
+  const r=mapCanvas.getBoundingClientRect();
+  const mx=(e.clientX-r.left)/r.width*mapCanvas.width,my=(e.clientY-r.top)/r.height*mapCanvas.height;
+  const wx=mx/MAP_SCALE-220,wz=my/MAP_SCALE-220;
+  if(waypoint&&Math.hypot(wx-waypoint.x,wz-waypoint.z)<14){ waypoint=null;waypointBeacon.visible=false;say('Waypoint cleared.'); }
+  else{ waypoint={x:AX(wx),z:AX(wz)};waypointBeacon.position.set(wx,20,wz);waypointBeacon.visible=true;say('Waypoint set — follow the red line.'); }
+  drawMinimap();
+});
 
 function drawMinimap(){
   const ctx=mapCtx,w=mapCanvas.width,h=mapCanvas.height;
-  ctx.clearRect(0,0,w,h);
-  ctx.fillStyle='#243026';ctx.fillRect(0,0,w,h);
+  const bg=ctx.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,'#243a2a');bg.addColorStop(1,'#1c2e22');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
 
-  ctx.fillStyle='#3d6847';
+  /* forest */
   for(const f of forestDots){
     const p=toMap(f[0],f[1]);
-    ctx.fillRect(p[0]-1.5,p[1]-1.5,3,3);
+    ctx.fillStyle='#2f5a3a';ctx.beginPath();ctx.arc(p[0],p[1],2.4,0,Math.PI*2);ctx.fill();
   }
+  /* outer dirt roads */
+  ctx.strokeStyle='#5a4c3e';ctx.lineWidth=6;
+  for(const v of [-134,134]){
+    let a=toMap(v,-160),b=toMap(v,160);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+    a=toMap(-160,v);b=toMap(160,v);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  }
+  /* main roads: sidewalk, asphalt, dashed lane line */
+  const rw=15*MAP_SCALE,o=toMap(0,0);
+  ctx.fillStyle='#4a5158';
+  ctx.fillRect(o[0]-rw/2-4,0,rw+8,h);ctx.fillRect(0,o[1]-rw/2-4,w,rw+8);
+  ctx.fillStyle='#2a2e33';
+  ctx.fillRect(o[0]-rw/2,0,rw,h);ctx.fillRect(0,o[1]-rw/2,w,rw);
+  ctx.strokeStyle='#d8d8c8';ctx.lineWidth=1.6;ctx.setLineDash([6,7]);
+  ctx.beginPath();ctx.moveTo(o[0],0);ctx.lineTo(o[0],h);ctx.moveTo(0,o[1]);ctx.lineTo(w,o[1]);ctx.stroke();
+  ctx.setLineDash([]);
 
-  ctx.strokeStyle='#7a6754';ctx.lineWidth=3;
-  const a=toMap(-134,-134),b=toMap(134,134);
-  ctx.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
-
-  ctx.fillStyle='#191c20';
-  const o=toMap(0,0);
-  ctx.fillRect(o[0]-3,0,6,h);
-  ctx.fillRect(0,o[1]-3,w,6);
-
+  /* houses as real footprints: green = loot inside, grey = cleared */
   houseSpots.forEach((hs,idx)=>{
     const remaining=props.some(p=>p.houseIndex===idx&&!p.stolen);
-    const q=toMap(hs.x,hs.z);
-    ctx.fillStyle=remaining?'#6df28b':'#557b61';
-    // compact house glyph: roof + body, green while loot remains
-    ctx.beginPath();ctx.moveTo(q[0],q[1]-5);ctx.lineTo(q[0]+5,q[1]-1);ctx.lineTo(q[0]-5,q[1]-1);ctx.closePath();ctx.fill();
-    ctx.fillRect(q[0]-4,q[1]-1,8,6);
-    ctx.fillStyle='#183525';ctx.fillRect(q[0]-1,q[1]+1,2,4);
+    const q=toMap(hs.x,hs.z),s=18*MAP_SCALE/2;
+    ctx.fillStyle=remaining?'#3f7d53':'#4a5157';
+    ctx.fillRect(q[0]-s,q[1]-s,s*2,s*2);
+    ctx.strokeStyle=remaining?'#7dffa0':'#8a939b';ctx.lineWidth=1.2;
+    ctx.strokeRect(q[0]-s,q[1]-s,s*2,s*2);
+    ctx.fillStyle='rgba(0,0,0,0.35)';ctx.fillRect(q[0]-s+2,q[1]-s+2,s*2-4,3);
   });
 
-  const s=toMap(shopPos.x,shopPos.z);
-  ctx.fillStyle='#45e2ff';ctx.fillRect(s[0]-4,s[1]-4,8,8);
+  /* pawn shop + weapon store */
+  ctx.textAlign='center';
+  const sp=toMap(shopPos.x,shopPos.z);
+  ctx.fillStyle='#45e2ff';ctx.fillRect(sp[0]-8,sp[1]-7,16,14);
+  ctx.fillStyle='#0b2230';ctx.font='bold 12px Arial';ctx.fillText('$',sp[0],sp[1]+4);
+  const gs=toMap(gunShopPos.x,gunShopPos.z);
+  ctx.fillStyle='#ff3b3b';ctx.fillRect(gs[0]-9,gs[1]-8,18,16);
+  ctx.fillStyle='#2a0000';ctx.fillText('W',gs[0],gs[1]+4);
 
+  /* car */
   const c=toMap(car.position.x,car.position.z);
-  ctx.fillStyle='#2b9eb3';ctx.beginPath();ctx.arc(c[0],c[1],4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#2b9eb3';ctx.beginPath();ctx.arc(c[0],c[1],5,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#bff3ff';ctx.lineWidth=1;ctx.stroke();
 
+  /* RED navigation line: to waypoint, else to nearest house that still has loot */
   const p=toMap(player.x,player.z);
+  let target=waypoint;
+  if(!target){
+    let best=null,bd=1e9;
+    houseSpots.forEach((hs,idx)=>{
+      if(!props.some(pp=>pp.houseIndex===idx&&!pp.stolen)) return;
+      const dd=Math.hypot(hs.x-player.x,hs.z-player.z);
+      if(dd<bd){bd=dd;best=hs;}
+    });
+    target=best||shopPos;
+  }
+  const t=toMap(target.x,target.z);
+  ctx.strokeStyle='#ff2b2b';ctx.lineWidth=4;ctx.setLineDash([9,6]);
+  ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#ff2b2b';ctx.beginPath();ctx.arc(t[0],t[1],6+Math.sin(elapsed*6)*2,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(t[0],t[1],9,0,Math.PI*2);ctx.stroke();
+
+  /* player arrow */
   const heading=inCar?carState.yaw:player.yaw;
   ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(-heading);
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,4);ctx.lineTo(-4,4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.strokeStyle='#0a0a0a';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,7);ctx.lineTo(0,3);ctx.lineTo(-7,7);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.restore();
 }
 
@@ -1008,6 +1176,7 @@ let lastHint='';
 function say(t){ if(t!==lastHint){ lastHint=t; hintEl.textContent=t; } }
 
 function nearShop(){ return Math.hypot(player.x-shopPos.x,player.z-(shopPos.z+3.3))<4.3; }
+function nearGunShop(){ return Math.hypot(player.x-gunShopPos.x,player.z-(gunShopPos.z+4.0))<4.8; }
 function nearCar(){ return Math.hypot(player.x-car.position.x,player.z-car.position.z)<4.8; }
 function nearTrunk(){
   const a=car.localToWorld(new THREE.Vector3(0,0.3,1.7));
@@ -1102,7 +1271,7 @@ document.querySelectorAll('.code-btn').forEach(btn=>{
 /* ---------------------- SHOOTING ---------------------- */
 function shootGun(){
   if(inCar||busted) return;
-  if(!hasGun||ammo<=0){ say('No pistol/ammo! Buy in TOOLS (B).'); return; }
+  if(!hasGun||ammo<=0){ say('No pistol/ammo! Buy in TOOLS (B) or the WEAPON STORE.'); return; }
   ammo--;
   recoil=1; flashT=0.07;
   muzzleFlash.visible=true; muzzleLight.intensity=3.2;
@@ -1125,6 +1294,44 @@ function shootGun(){
       }
     }
   }
+  syncUI();
+}
+
+/* ---------------------- STICKY BOMBS ---------------------- */
+const plantedBombs=[],explosions=[];
+function plantBomb(){
+  if(inCar||busted) return;
+  if(stickyBombs<=0){ say('No sticky bombs — buy them at the WEAPON STORE (red sign, south-east).'); return; }
+  const d=doors.find(dd=>!dd.unlocked&&!dd.bomb&&Math.hypot(player.x-dd.x,player.z-dd.z)<3.5);
+  if(!d){ say('Stand at a locked door to stick the bomb.'); return; }
+  stickyBombs--;
+  const g=new THREE.Group();
+  g.position.set(d.x,1.35,d.z+0.36);
+  box(0.42,0.34,0.22,0x1c1f24,0,0,0,g);
+  box(0.46,0.08,0.24,0xb32020,0,0.10,0,g);
+  const led=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6),new THREE.MeshBasicMaterial({color:0xff2020}));
+  led.position.set(0.14,0.12,0.12);g.add(led);
+  const light=new THREE.PointLight(0xff2020,1.5,6);light.position.set(0,0.2,0.3);g.add(light);
+  scene.add(g);
+  d.bomb={mesh:g,led,light,fuse:3.0};
+  syncUI(); say('Bomb stuck! Stand back — 3 seconds.');
+}
+function explodeBomb(d){
+  const pos=d.bomb.mesh.position.clone();
+  scene.remove(d.bomb.mesh);d.bomb=null;
+  d.unlocked=true;d.collider.active=false;
+  alertLevel=Math.min(100,alertLevel+45);
+  for(const t of [...guards,...residents,...policeUnits]){
+    if(t.dead||!t.mesh.visible) continue;
+    if(Math.hypot(t.mesh.position.x-pos.x,t.mesh.position.z-pos.z)<6.5){
+      t.dead=true;t.knockedOut=false;t.mesh.visible=false;
+    }
+  }
+  const blast=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:0.9,depthWrite:false}));
+  blast.position.copy(pos);scene.add(blast);
+  const blastLight=new THREE.PointLight(0xffa040,8,30);blastLight.position.copy(pos);scene.add(blastLight);
+  explosions.push({mesh:blast,light:blastLight,t:0});
+  say('BOOM! The door is blown open — get in and grab the loot.');
   syncUI();
 }
 
@@ -1181,6 +1388,7 @@ function doInteract(){
   if(carriedProp){dropCarriedProp();return;}
   actionAnim=1;
   if(nearShop()){ sellAllLoot(); return; }
+  if(nearGunShop()){ toggleModal(gunModal,true); return; }
   const win=houseSpots.find(h=>h.window&&Math.hypot(player.x-h.window.x,player.z-h.window.z)<2.8);
   if(win&&player.vy>0.2){ say('Climbing through the window!'); return; }
   const d=findNearestDoor();
@@ -1222,6 +1430,7 @@ document.querySelector('#respawnBtn').onclick=()=>{
 
 /* ============================ MODALS ============================ */
 const invModal=document.querySelector('#invModal'),shopModal=document.querySelector('#shopModal');
+const gunModal=document.querySelector('#gunModal');
 function toggleModal(el,force){
   const open=(typeof force==='boolean')?force:!el.classList.contains('open');
   el.classList.toggle('open',open);
@@ -1276,6 +1485,14 @@ document.querySelector('#buyPick').onclick=()=>{ if(cash>=60){cash-=60;lockpicks
 document.querySelector('#buyHack').onclick=()=>{ if(cash>=110){cash-=110;hackers++;syncUI();} };
 document.querySelector('#buyGun').onclick=()=>{ if(cash>=180){cash-=180;hasGun=true;ammo+=6;syncUI();} };
 document.querySelector('#buyAmmo').onclick=()=>{ if(cash>=50){cash-=50;ammo+=6;syncUI();} };
+
+/* weapon store buttons */
+document.querySelector('#closeGun').onclick=()=>toggleModal(gunModal,false);
+document.querySelector('#buyPistol').onclick=()=>{ if(cash>=180){cash-=180;hasGun=true;ammo+=6;syncUI();} else say('Not enough cash.'); };
+document.querySelector('#buyAmmoW').onclick=()=>{ if(cash>=50){cash-=50;ammo+=6;syncUI();} else say('Not enough cash.'); };
+document.querySelector('#buyBomb').onclick=()=>{ if(cash>=120){cash-=120;stickyBombs++;syncUI();say('Sticky bomb bought. Press C at a locked door.');} else say('Not enough cash.'); };
+document.querySelector('#bombBtn').onclick=()=>{document.body.classList.remove('actions-open');plantBomb();};
+
 document.querySelector('#modalDropTrunk').onclick=dropToTrunk;
 document.querySelector('#modalGrabTrunk').onclick=grabFromTrunk;
 document.querySelector('#modalSellAll').onclick=sellAllLoot;
@@ -1283,7 +1500,6 @@ document.querySelector('#trunkDrop').onclick=dropToTrunk;
 document.querySelector('#trunkGrab').onclick=grabFromTrunk;
 document.querySelector('#trunkBtn').onclick=()=>{ trunkOpen=!trunkOpen; syncUI(); };
 document.querySelector('#driveBtn').onclick=toggleDrive;
-document.querySelector('#action').onclick=()=>{document.body.classList.remove('actions-open');doInteract();};
 document.querySelector('#shootBtn').onclick=shootGun;
 document.querySelector('#sneak').onclick=()=>{
   sneaking=!sneaking;
@@ -1295,7 +1511,7 @@ document.querySelector('#jump').onclick=()=>{
 
 /* ============================ INPUT ============================ */
 renderer.domElement.addEventListener('click',()=>{
-  if(!busted&&!invModal.classList.contains('open')&&!shopModal.classList.contains('open')&&!breachModal.classList.contains('open')&&renderer.domElement.requestPointerLock){
+  if(!busted&&!invModal.classList.contains('open')&&!shopModal.classList.contains('open')&&!gunModal.classList.contains('open')&&!breachModal.classList.contains('open')&&renderer.domElement.requestPointerLock){
     renderer.domElement.requestPointerLock();
   }
 });
@@ -1318,6 +1534,7 @@ onkeydown=e=>{
   if(k==='f') toggleDrive();
   if(k==='e') doInteract();
   if(k==='g') shootGun();
+  if(k==='c') plantBomb();
   if(k==='q'&&carriedProp) dropCarriedProp();
   if(k==='x'){ trunkOpen=!trunkOpen; syncUI(); }
   if(k===' '&&!inCar&&!busted&&player.onGround){ player.vy=5.8; player.onGround=false; }
@@ -1360,22 +1577,25 @@ function animate(){
   requestAnimationFrame(animate);
   const dt=Math.min(clock.getDelta(),0.04);
   elapsed+=dt; mapAccum+=dt;
-  /* Storm rain follows the player/camera so the effect stays local and light. */
-  rain.position.set(player.x,0,player.z);
-  const rp=rainGeometry.attributes.position.array;
-  for(let i=0;i<rainCount;i++){
-    rp[i*3+1]-=18*dt;
-    rp[i*3]+=1.8*dt;
-    if(rp[i*3+1]<0){rp[i*3+1]=18+Math.random()*6;rp[i*3]=(Math.random()-0.5)*42;rp[i*3+2]=(Math.random()-0.5)*42;}
+
+  updateWeather(dt);
+
+  /* ---- sticky bomb fuses + explosions ---- */
+  for(const d of doors){
+    if(!d.bomb) continue;
+    d.bomb.fuse-=dt;
+    const blink=Math.sin(elapsed*22)>0;
+    d.bomb.light.intensity=blink?2.2:0.2;
+    d.bomb.led.material.color.setHex(blink?0xff3030:0x330000);
+    if(d.bomb.fuse<=0) explodeBomb(d);
   }
-  rainGeometry.attributes.position.needsUpdate=true;
-  stormClock+=dt;
-  if(stormClock>10+Math.random()*13){stormClock=0;lightningFlash=0.16;}
-  if(lightningFlash>0){
-    lightningFlash-=dt;
-    sun.intensity=lightningFlash>0?2.8:0.38;
-    scene.background.setHex(lightningFlash>0?0x52647b:0x101a2b);
-  }else{sun.intensity=0.38;}
+  for(let i=explosions.length-1;i>=0;i--){
+    const e=explosions[i];e.t+=dt;
+    e.mesh.scale.setScalar(1+e.t*16);
+    e.mesh.material.opacity=Math.max(0,0.9-e.t*2.2);
+    e.light.intensity=Math.max(0,8-e.t*22);
+    if(e.t>0.55){ scene.remove(e.mesh);scene.remove(e.light);explosions.splice(i,1); }
+  }
 
   if(breachModal.classList.contains('open')&&activeDoor&&activeDoor.type==='lock'){
     needlePos+=needleDir*95*dt;
@@ -1384,7 +1604,7 @@ function animate(){
     lockNeedleEl.style.left=needlePos+'%';
   }
 
-  const paused=busted||invModal.classList.contains('open')||shopModal.classList.contains('open')||breachModal.classList.contains('open')||settingsModal.classList.contains('open');
+  const paused=busted||invModal.classList.contains('open')||shopModal.classList.contains('open')||gunModal.classList.contains('open')||breachModal.classList.contains('open')||settingsModal.classList.contains('open');
   const keyboardX=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
   const keyboardY=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
   const sx=inCar?(keyboardX||touchSteer||mouseSteer):(joyX+keyboardX);
@@ -1392,11 +1612,17 @@ function animate(){
 
   if(!paused){
     if(inCar){
-      /* ---- driving ---- */
+      /* ---- driving: self-driving cruise, gas boosts to 60, coasts down on its own ---- */
       const throttle=-sy;
-      if(Math.abs(throttle)>0.05) carState.speed+=throttle*7.5*dt;
-      else carState.speed*=Math.pow(0.12,dt);
-      carState.speed=THREE.MathUtils.clamp(carState.speed,-5,14);
+      if(throttle<-0.05){
+        carState.speed+=throttle*CAR.brake*dt;           // BRAKE / S: slow down, then reverse
+      }else if(throttle>0.05){
+        carState.speed+=throttle*CAR.accel*dt;           // GAS / W: accelerate up to max
+      }else{
+        if(carState.speed>CAR.cruise) carState.speed=Math.max(CAR.cruise,carState.speed-CAR.coast*dt);
+        else carState.speed=Math.min(CAR.cruise,carState.speed+CAR.accel*0.6*dt);
+      }
+      carState.speed=THREE.MathUtils.clamp(carState.speed,CAR.reverseMax,CAR.max);
 
       carState.steer+=(sx-carState.steer)*Math.min(1,dt*9);
       if(mouseSteer!==0&&keyboardX===0&&touchSteer===0) mouseSteer*=Math.pow(0.10,dt);
@@ -1441,141 +1667,4 @@ function animate(){
       const rx=Math.cos(player.yaw),rz=-Math.sin(player.yaw);
 
       const nx=THREE.MathUtils.clamp(player.x+(fx*(-my)+rx*mx)*speed*dt,-MAP_LIMIT,MAP_LIMIT);
-      const nz=THREE.MathUtils.clamp(player.z+(fz*(-my)+rz*mx)*speed*dt,-MAP_LIMIT,MAP_LIMIT);
-      if(!collides(nx,player.z)) player.x=nx;
-      if(!collides(player.x,nz)) player.z=nz;
-
-      player.vy-=16*dt;
-      player.eye+=player.vy*dt;
-      if(player.eye<1.65){ player.eye=1.65; player.vy=0; player.onGround=true; }
-
-      camera.position.set(player.x,player.eye+(sneaking?-0.42:0),player.z);
-      camera.rotation.set(player.pitch,player.yaw,0);
-    }
-  }
-
-  /* ---- door swing ---- */
-  for(const d of doors){
-    if(d.unlocked&&d.pivot.rotation.y>-1.25){
-      d.pivot.rotation.y+=(-1.25-d.pivot.rotation.y)*Math.min(1,dt*5);
-    }
-  }
-
-  /* ---- trunk lid ---- */
-  const wantTrunk=trunkOpen?1:0;
-  carState.trunkOpen+=(wantTrunk-carState.trunkOpen)*Math.min(1,dt*7);
-  trunkPivot.rotation.x=-carState.trunkOpen*1.15;
-
-  /* ---- residents stroll indoors and pause to cook ---- */
-  for(const n of residents){
-    if(n.dead||!n.mesh.visible) continue;
-    const t=elapsed+n.phase;
-    const cycle=(t%18);
-    n.cook=cycle>10;
-    const tx=n.cook?n.homeX-3.7:n.homeX+Math.cos(t*0.42)*2.0;
-    const tz=n.cook?n.homeZ+3.4:n.homeZ+Math.sin(t*0.42)*2.0;
-    n.mesh.position.x+=(tx-n.mesh.position.x)*Math.min(1,dt*1.5);
-    n.mesh.position.z+=(tz-n.mesh.position.z)*Math.min(1,dt*1.5);
-    n.mesh.rotation.y=n.cook?Math.PI*0.5:Math.atan2(tx-n.mesh.position.x,tz-n.mesh.position.z);
-    n.mesh.rotation.x=n.cook?Math.sin(t*7)*0.035:0;
-  }
-
-  for(const cam of cctvUnits){const angle=elapsed*0.72+cam.phase;cam.mesh.rotation.y=Math.sin(angle)*0.62;cam.scan.rotation.y=angle;cam.dot.position.set(Math.cos(angle)*3.55,0.04,Math.sin(angle)*3.55);}
-  /* Police patrol the blocks, then pursue the player when the alert rises. */
-  for(const cop of policeUnits){
-    if(cop.dead||!cop.mesh.visible) continue;
-    const dx=player.x-cop.mesh.position.x,dz=player.z-cop.mesh.position.z;
-    const dist=Math.hypot(dx,dz);
-    let tx=cop.homeX+Math.cos(elapsed*0.28+cop.phase)*4;
-    let tz=cop.homeZ+Math.sin(elapsed*0.28+cop.phase)*4;
-    if(alertLevel>38&&dist<95){tx=player.x;tz=player.z;}
-    const step=(alertLevel>38&&dist<95?3.5:0.75)*dt;
-    if(dist>1.8||alertLevel<=38){
-      cop.mesh.position.x+=(tx-cop.mesh.position.x)*Math.min(1,step);
-      cop.mesh.position.z+=(tz-cop.mesh.position.z)*Math.min(1,step);
-    }
-    cop.mesh.rotation.y=Math.atan2(tx-cop.mesh.position.x,tz-cop.mesh.position.z);
-    if(alertLevel>38&&dist<12&&!inCar) alertLevel=Math.min(100,alertLevel+5*dt);
-  }
-
-  /* ---- bodyguards ---- */
-  for(const g of guards){
-    if(g.dead||!g.mesh.visible) continue;
-    if(g.knockedOut){
-      g.koTimer-=dt;
-      if(g.koTimer<=0){ g.knockedOut=false; g.mesh.rotation.x=0; }
-      continue;
-    }
-    g.mesh.position.y=Math.sin(elapsed*1.6+g.phase)*0.012;
-    g.mesh.rotation.y=Math.sin(elapsed*0.6+g.phase)*0.28;
-    const dist=Math.hypot(player.x-g.mesh.position.x,player.z-g.mesh.position.z);
-    if(!inCar&&dist<(sneaking?3.4:7.0)){
-      alertLevel=Math.min(100,alertLevel+22*dt);
-      if(dist<1.9&&alertLevel>=65){ alertLevel=Math.min(100,alertLevel+8*dt); say('Security is closing in! Hide or escape.'); }
-    }
-  }
-
-  if(alertLevel>=100&&!busted){ alertLevel=65; say('Police are searching the area — stay hidden!'); }
-  alertLevel=Math.max(0,alertLevel-1.5*dt);
-
-  /* ---- hand / gun animation ---- */
-  if(recoil>0) recoil=Math.max(0,recoil-dt*6);
-  if(flashT>0){
-    flashT-=dt;
-    if(flashT<=0){ muzzleFlash.visible=false; muzzleLight.intensity=0; }
-  }
-  handRig.visible=!inCar&&!busted;
-  gunGroup.visible=hasGun&&!inCar&&!busted;
-
-  if(!inCar&&!busted){
-    const moving=Math.hypot(sx,sy)>0.08;
-    if(actionAnim>0){
-      actionAnim=Math.max(0,actionAnim-dt*3.2);
-      const s=Math.sin(actionAnim*Math.PI);
-      handRig.position.set(0.34-s*0.14,-0.30+s*0.07-recoil*0.04,-0.62-s*0.22+recoil*0.16);
-      handRig.rotation.set(-s*0.5+recoil*0.35,-s*0.3,0);
-    } else {
-      const bob=moving?Math.sin(elapsed*(sneaking?6:9.5))*0.016:Math.sin(elapsed*2)*0.004;
-      handRig.position.set(0.34,-0.30+bob-recoil*0.03,-0.62+recoil*0.16);
-      handRig.rotation.set(recoil*0.35,0,0);
-    }
-  }
-
-  /* ---- hints + trunk buttons ---- */
-  const atTrunk=!inCar&&nearTrunk()&&trunkOpen;
-  document.querySelector('#trunkGrab').disabled=!(atTrunk&&trunkItems.length>0&&bagItems.length<BAG_MAX);
-  document.querySelector('#trunkDrop').disabled=!(atTrunk&&bagItems.length>0&&trunkItems.length<TRUNK_MAX);
-
-  const d=findNearestDoor(),p=findNearestProp();
-  if(nearShop()) say('Press E to SELL ALL stolen loot at the Pawn Shop.');
-  else if(d) say('Press E to '+(d.type==='hack'?'HACK':'LOCKPICK')+' this house door.');
-  else if(p) say('Press E to steal '+p.name+' ('+p.weight+'kg, $'+p.value+').');
-  else if(atTrunk) say('Open trunk ('+trunkItems.length+'/'+TRUNK_MAX+'): TRUNK DROP / GRAB.');
-  else if(!inCar&&nearTrunk()) say('Press X to open the trunk.');
-  else if(!inCar&&nearCar()) say('Press F to drive.');
-
-  if(mapAccum>=0.066){ mapAccum=0; drawMinimap(); }
-
-  renderer.render(scene,camera);
-}
-
-drawMinimap();
-animate();
-
-function resizeGame(){
-  const w=Math.max(1,Math.round(window.visualViewport?.width||window.innerWidth));
-  const h=Math.max(1,Math.round(window.visualViewport?.height||window.innerHeight));
-  camera.aspect=w/h;
-  camera.updateProjectionMatrix();
-  renderer.setSize(w,h,false);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
-  renderer.domElement.style.width='100vw';
-  renderer.domElement.style.height='100dvh';
-}
-window.addEventListener('resize',resizeGame);
-window.visualViewport?.addEventListener('resize',resizeGame);
-screen.orientation?.addEventListener?.('change',resizeGame);
-resizeGame();
-</script>
-</body>
-</html>
+      const nz=THREE.MathUtils.clamp(player.z+(f
